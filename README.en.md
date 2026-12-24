@@ -13,18 +13,13 @@ protection radius whether the whole structure is covered, and writes a Word or P
 interface and reports are in English or Turkish. On site, the Android app Keşif records ground
 levels and air terminal positions, which are imported into the desktop app as KML.
 
-**[Download the latest release](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest)**: MSI installer for
-Windows 10/11 (64-bit), Keşif APK for Android 7 and later (64-bit). The installer is not code-signed; if
-Windows SmartScreen shows a warning, continue with "More info" and "Run anyway". The APK is
-installed outside Google Play, so the phone asks for permission to install unknown apps.
+[Türkçe](README.md) · [Changelog (TR)](CHANGELOG.md) · [Security](SECURITY.md) · [License and notices](NOTICE.md) · [Download](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest)
 
-[Türkçe](README.md) · [Changelog (TR)](CHANGELOG.md) · [Security](SECURITY.md) · [License and notices](NOTICE.md)
+![Main screen, dark theme: structures, air terminals and reference circles on a sample site](docs/gorseller/ana-ekran.jpg)
 
-![Main screen: structures, air terminals and protection circles on a poultry farm](docs/gorseller/ana-ekran.jpg)
+*Sample site (Turkish interface): 12 structures and 4 air terminals, with reference circles for h = 2 m and h = 5 m, the protection state of every structure, and a summary in the status bar.*
 
-*A poultry farm: 12 structures and 4 air terminals. Reference circles for h = 2-5 m around each terminal, the protection state of every structure, and a summary in the status bar.*
-
-## What it does
+## Features
 
 - **Draw on the map.** Structures are placed as polygons and air terminals as points; ground
   levels, roof-mounted terminals and the plot boundary are defined.
@@ -54,6 +49,26 @@ With missing or non-standard input the app does not calculate and says so.
 | ![Edit structure: dimensions, coefficients C1-C5 and required level](docs/gorseller/yapi-duzenle.jpg) | ![Edit air terminal: ground level, mast height and reference circles](docs/gorseller/paratoner-duzenle.jpg) |
 
 ![Detailed calculation and breakdown](docs/gorseller/hesap-tablosu.jpg)
+
+## Installation
+
+### Windows
+
+1. Download `Paratoner-Risk-Analizi-<version>-x64.msi` from [Releases](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest) (Windows 10/11, 64-bit).
+2. Run it. The installer is not code-signed; if Windows SmartScreen asks: **More info** >
+   **Run anyway**.
+3. Install over 1.10 or later; projects and settings are kept. If 1.9 is installed, uninstall it first
+   in Windows Settings > Apps.
+4. For satellite imagery, enter your own Google or Esri key in the app's settings under map services.
+   Without a key the app uses OpenStreetMap.
+
+### Keşif (Android)
+
+1. Download `Kesif-<version>-arm64.apk` from the same page to the phone (Android 7 or later, 64-bit).
+2. Open the file. The APK is installed outside Google Play, so the phone asks for permission to install
+   unknown apps.
+
+## Method and AutoCAD
 
 <details>
 <summary><b>Calculation method</b></summary>
@@ -108,6 +123,42 @@ Ctrl+V shifts the coordinates.
   positions from Keşif should be checked on the map.
 - **Not covered.** Down conductors, earthing, separation distance, equipotential bonding and surge
   protective device selection.
+
+## Development
+
+Needs Node.js 22. The desktop app also needs Rust 1.90 or later and, on Windows, WebView2; Keşif needs the
+Android SDK and NDK.
+
+```bash
+npm ci               # dependencies
+npm run dev          # interface, in the browser
+npx tauri dev        # desktop app, live
+npx tauri build      # MSI installer (on Windows)
+npm run saha:dev     # Keşif interface, in the browser
+npm run saha:apk     # Keşif APK
+
+npm run lint
+npm run typecheck
+npm test
+cargo test --manifest-path src-tauri/Cargo.toml   # after npm run build
+```
+
+In the browser only OpenStreetMap is available; map keys, autosave and writing air terminals into the
+underlay DXF work in the desktop app.
+
+| Folder | Contents |
+|---|---|
+| `src/core` | Calculation core: risk assessment, protection radius, geometry, report content, KML and DXF. |
+| `src/arayuz` | Desktop interface: TypeScript, React, Leaflet. |
+| `src/dil` | Turkish and English texts. |
+| `src-tauri` | Tauri shell (Rust): files, map tiles, keys. |
+| `saha` | The Android app Keşif. |
+| `tests` | Unit tests, independent verification and comparison with the previous calculation engine. |
+
+## Privacy
+
+No account, no telemetry. The app connects only to the selected map provider; projects stay on your
+computer and map keys in Windows Credential Manager. Details: [SECURITY.md](SECURITY.md).
 
 ## License and legal notice
 

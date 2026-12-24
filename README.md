@@ -13,18 +13,13 @@ tamamen korunup korunmadığını denetler ve Word ya da PDF raporu hazırlar. A
 ya da İngilizcedir. Sahada Android uygulaması Keşif ile kot seviyeleri ve paratoner konumları
 toplanır, programa KML olarak aktarılır.
 
-**[Son sürümü indir](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest)**: Windows 10/11 (64 bit) için MSI
-kurulum paketi, Android 7 ve üstü (64 bit) için Keşif APK'sı. Kurulum paketi kod imzalı değildir; Windows
-SmartScreen uyarı gösterirse "Ek bilgi" ve "Yine de çalıştır" ile devam edilir. APK Google Play
-dışından kurulduğu için telefon bilinmeyen uygulamaları yükleme izni ister.
+[English](README.en.md) · [Değişiklikler](CHANGELOG.md) · [Güvenlik](SECURITY.md) · [Lisans ve bildirimler](NOTICE.md) · [İndir](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest)
 
-[English](README.en.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Güvenlik](SECURITY.md) · [Lisans ve bildirimler](NOTICE.md)
+![Ana ekran, koyu tema: örnek tesiste yapılar, paratonerler ve referans çemberleri](docs/gorseller/ana-ekran.jpg)
 
-![Ana ekran: bir kümes tesisinde yapılar, paratonerler ve koruma çemberleri](docs/gorseller/ana-ekran.jpg)
+*Örnek tesis: 12 yapı ve 4 paratoner. Paratonerlerin çevresinde h = 2 m ve h = 5 m referans çemberleri, yapılarda koruma durumu, alt çubukta özet görünüyor.*
 
-*Bir kümes tesisi: 12 yapı ve 4 paratoner. Her paratonerin çevresinde h = 2-5 m referans çemberleri, yapılarda koruma durumu, alt çubukta özet görünüyor.*
-
-## Neler yapar
+## Özellikler
 
 - **Haritada çizim.** Yapılar poligon, paratonerler nokta olarak yerleştirilir; kot seviyeleri,
   çatıdaki paratonerler ve parsel sınırı tanımlanır.
@@ -52,6 +47,27 @@ Girdi eksik ya da standart dışıysa program hesap yapmaz ve "hesaplanamadı" d
 | ![Yapıyı düzenle: boyutlar, C1-C5 katsayıları ve gerekli seviye](docs/gorseller/yapi-duzenle.jpg) | ![Paratoneri düzenle: kot, mast yüksekliği ve referans çemberleri](docs/gorseller/paratoner-duzenle.jpg) |
 
 ![Ayrıntılı hesap ve hesap dökümü](docs/gorseller/hesap-tablosu.jpg)
+
+## Kurulum
+
+### Windows
+
+1. [Releases](https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest) sayfasından `Paratoner-Risk-Analizi-<sürüm>-x64.msi` dosyasını indirin
+   (Windows 10/11, 64 bit).
+2. Çalıştırın. Kurulum paketi kod imzalı değildir; Windows SmartScreen sorarsa **Ek bilgi** >
+   **Yine de çalıştır**.
+3. 1.10 ya da sonrası kuruluysa üzerine kurun; projeler ve ayarlar korunur. 1.9 kuruluysa önce
+   Windows Ayarlar > Uygulamalar'dan kaldırın.
+4. Uydu görüntüsü için Ayarlar > Harita servisleri'ne kendi Google ya da Esri anahtarınızı girin.
+   Anahtar yoksa OpenStreetMap kullanılır.
+
+### Keşif (Android)
+
+1. Aynı sayfadan `Kesif-<sürüm>-arm64.apk` dosyasını telefona indirin (Android 7 ve üstü, 64 bit).
+2. Dosyayı açın. APK Google Play dışından kurulduğu için telefon bilinmeyen uygulamaları yükleme izni
+   ister.
+
+## Yöntem ve AutoCAD
 
 <details>
 <summary><b>Hesap yöntemi</b></summary>
@@ -104,6 +120,43 @@ kaydırır.
   haritada kontrol edilmelidir.
 - **Kapsam dışı.** İniş iletkenleri, topraklama, ayırma mesafesi, eş potansiyel bağlama ve parafudr
   seçimi.
+
+## Geliştirme
+
+Node.js 22 gerekir. Masaüstü programı için ayrıca Rust 1.90 ya da üstü, Windows'ta WebView2; Keşif için
+Android SDK ve NDK gerekir.
+
+```bash
+npm ci               # bağımlılıklar
+npm run dev          # arayüz, tarayıcıda
+npx tauri dev        # masaüstü programı, canlı
+npx tauri build      # MSI kurulum paketi (Windows'ta)
+npm run saha:dev     # Keşif arayüzü, tarayıcıda
+npm run saha:apk     # Keşif APK'sı
+
+npm run lint
+npm run typecheck
+npm test
+cargo test --manifest-path src-tauri/Cargo.toml   # önce npm run build
+```
+
+Tarayıcıda yalnızca OpenStreetMap açılır; harita anahtarları, otomatik kayıt ve paratonerleri altlık
+DXF'ine yazma masaüstü programında çalışır.
+
+| Klasör | İçerik |
+|---|---|
+| `src/core` | Hesap çekirdeği: risk analizi, koruma yarıçapı, geometri, rapor içeriği, KML ve DXF. |
+| `src/arayuz` | Masaüstü arayüzü: TypeScript, React, Leaflet. |
+| `src/dil` | Türkçe ve İngilizce metinler. |
+| `src-tauri` | Tauri kabuğu (Rust): dosyalar, harita karoları, anahtarlar. |
+| `saha` | Android uygulaması Keşif. |
+| `tests` | Birim testleri, bağımsız doğrulama ve önceki hesap motoruyla karşılaştırma. |
+
+## Gizlilik
+
+Hesap açılmaz, telemetri yoktur. Program yalnızca seçilen harita sağlayıcısına bağlanır; projeler
+bilgisayarınızda, harita anahtarları Windows Kimlik Bilgileri Yöneticisi'nde kalır. Ayrıntı:
+[SECURITY.md](SECURITY.md).
 
 ## Lisans ve yasal bildirim
 

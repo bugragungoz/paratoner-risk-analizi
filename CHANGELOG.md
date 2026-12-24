@@ -3,6 +3,24 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir; sürümler
 [anlamsal sürümleme](https://semver.org/lang/tr/) kullanır.
 
+## Yayımlanmadı
+
+### Değişti
+
+- **Açılış:** son proje geri yüklenince harita doğrudan sahayı gösterir; önceden Türkiye geneline
+  açılıyordu.
+- **Metinler:** arayüz ve rapordaki uzun tireler sadeleştirildi.
+- **README:** adım adım kurulum, geliştirme ve gizlilik bölümleri; örnek tesisle yeni ekran görüntüleri.
+
+### Düzeltildi
+
+- h < 2 m uyarısında standardın adı "NFC 17-102" yazıyordu; "NF C 17-102" oldu.
+
+### Güvenlik
+
+- Geliştirme aracı Vite, geliştirme sunucusundaki açık (GHSA-p4f5-76q4-ffq7) nedeniyle 8.4.6'ya
+  yükseltildi. Kurulan program bu sunucuyu içermez.
+
 ## 1.11.0 (2026-11-24)
 
 AutoCAD ile çalışma: çizim DXF altlık olarak alınır, paratonerler aynı DXF ile geri verilir.
