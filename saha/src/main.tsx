@@ -7,6 +7,7 @@ import '@fontsource/geist/500.css';
 import '@fontsource/geist/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '../../src/arayuz/stil/bugra.css';
+import '../../src/arayuz/stil/temalar.css';
 import './saha.css';
 import { SahaSaglayici } from './baglam';
 import { Uygulama } from './Uygulama';

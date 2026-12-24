@@ -1,7 +1,7 @@
 import { BilgiKarti } from '../ortak/BilgiKarti';
 import { useMetinler } from '../ortak/useMetinler';
 
-/** Sol menünün altındaki sorumluluk bildirimi. Tam metin: Yardım › Hakkında. */
+/** Sol menünün altındaki sorumluluk bildirimi. Tam metin: Ayarlar › Hakkında. */
 export function Sorumluluk() {
   const m = useMetinler();
   return (

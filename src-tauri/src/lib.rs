@@ -1,5 +1,7 @@
 mod dil;
+mod guncelleme;
 mod harita_servisleri;
+mod pencere;
 mod proje_dosyasi;
 
 use std::sync::Mutex;
@@ -24,6 +26,10 @@ fn baslangic_dosyasi(durum: tauri::State<'_, BaslangicDosyasi>) -> Option<String
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Güncellemeyi kuran geçici kopya: pencere açılmaz, tek kopya kilidine girilmez.
+    if guncelleme::kurucu_mu() {
+        return;
+    }
     tauri::Builder::default()
         // Tek kopya: ikinci açılış mevcut pencereyi öne getirir; proje dosyasıyla açıldıysa
         // dosya mevcut pencerede açılır (aynı projenin iki pencerede birbirini ezmesi önlenir).
@@ -42,6 +48,13 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(harita_servisleri::HaritaDurumu::yeni())
+        .manage(pencere::PencereDurumu::yeni())
+        .manage(guncelleme::GuncellemeDurumu::yeni())
+        .on_window_event(|w, olay| {
+            if let Some(ana) = w.app_handle().get_webview_window(w.label()) {
+                pencere::olay(&ana, olay);
+            }
+        })
         // Harita karoları: http://karo.localhost/{katman}/{z}/{x}/{y} (Windows'ta özel protokol adresi).
         .register_asynchronous_uri_scheme_protocol("karo", |ctx, istek, yanitci| {
             let app = ctx.app_handle().clone();
@@ -68,6 +81,13 @@ pub fn run() {
             proje_dosyasi::otomatik_kayitlari_listele,
             proje_dosyasi::kml_dosyasi_oku,
             proje_dosyasi::dxf_dosyasi_oku,
+            pencere::pencere_ayari_oku,
+            pencere::pencere_ayari_yaz,
+            guncelleme::guncelleme_sor,
+            guncelleme::guncelleme_indir,
+            guncelleme::guncelleme_iptal,
+            guncelleme::guncelleme_kur,
+            guncelleme::guncelleme_sonucu,
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {
@@ -77,6 +97,8 @@ pub fn run() {
                         .build(),
                 )?;
             }
+            pencere::ac(app.handle());
+            guncelleme::temizle(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())

@@ -99,7 +99,7 @@ export const en: Metinler = {
     devreDisi: 'disabled',
     menu: 'Write air terminals to the underlay DXF…',
     filtre: 'AutoCAD DXF',
-    altlikYok: 'First open a DXF underlay from the File menu: the air terminals are written into that drawing.',
+    altlikYok: 'First open a DXF underlay from the program menu: the air terminals are written into that drawing.',
     altlikYolYok: 'The path of the underlay file is only known in the desktop program.',
     paratonerYok: 'The project has no air terminals.',
     kaydedildi: (yol) =>

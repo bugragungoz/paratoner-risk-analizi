@@ -1,27 +1,27 @@
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useProje } from '../durum/ProjeSaglayici';
 import { BilgiKarti } from '../ortak/BilgiKarti';
 import { useMetinler } from '../ortak/useMetinler';
 
-/** Doğrulama özeti: eksik girdiler (kırmızı), uyarılar (sarı) ya da her şey tamam (yeşil). */
+/** Doğrulama özeti: eksik girdiler, uyarılar ya da her şey tamam. Dar pencerede yalnızca nokta kalır. */
 export function HesapDurumu() {
   const { sonuc } = useProje();
   const t = useMetinler().hesapDurumu;
   const { hatalar, uyarilar } = sonuc.dogrulama;
-  const renk = hatalar.length ? 'var(--warn)' : uyarilar.length ? 'var(--caution)' : 'var(--ok)';
-  const Ikon = hatalar.length || uyarilar.length ? AlertTriangle : CheckCircle2;
+  const [sinif, metin] = hatalar.length ? ['hata', t.hata(hatalar.length)] : uyarilar.length ? ['uyari', t.uyari(uyarilar.length)] : ['tamam', t.hazir];
   return (
     <BilgiKarti
       genislik={320}
-      hizalama="sol"
+      hizalama="sag"
       tetikleyici={
-        <span className="durum-tetikleyici" aria-label={t.baslik}>
-          <Ikon size={17} color={renk} />
-          {hatalar.length > 0 && <span className="durum-sayi">{hatalar.length}</span>}
+        <span className={`hesap-durumu ${sinif}`} tabIndex={0} aria-label={`${t.baslik}: ${metin}`}>
+          <span className="hesap-durumu-nokta" />
+          <span className="hesap-durumu-metin">{metin}</span>
         </span>
       }
     >
-      <h4 className="kart-baslik">{t.baslik}</h4>
+      <h4 className="kart-baslik">
+        {t.baslik}: {metin}
+      </h4>
       <div className="durum-listesi">
         {hatalar.map((h, i) => (
           <div key={`h${i}`} className="durum-ogesi hata">

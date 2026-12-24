@@ -2,7 +2,6 @@ import { Eye, EyeOff, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import { etkinDeltaT, type Paratoner, type Yapi } from '../../core';
 import { paratonerEtkinlikGecis, paratonerGorunurlukGecis, paratonerSil, yapiGorunurlukGecis, yapiSil } from '../durum/eylemler';
 import { useProje } from '../durum/ProjeSaglayici';
-import { useEtkilesim } from '../ortak/Etkilesim';
 import { useMetinler } from '../ortak/useMetinler';
 
 interface Props {
@@ -11,23 +10,13 @@ interface Props {
 }
 
 export function OgeListesi({ paratonerDuzenle, yapiDuzenle }: Props) {
-  const { proje, sonuc, guncelle } = useProje();
-  const { onayla } = useEtkilesim();
+  const { proje, sonuc, guncelle, sil } = useProje();
   const m = useMetinler();
   const t = m.oge;
 
-  async function paratonerSilOnay(p: Paratoner) {
-    if (await onayla({ baslik: t.paratonerSil, aciklama: t.silinecek(p.isim), onayEtiketi: m.genel.sil, tehlikeli: true })) {
-      guncelle(paratonerSil(p.id));
-    }
-  }
-
-  async function yapiSilOnay(y: Yapi) {
+  function yapiyiSil(y: Yapi) {
     const ustundekiler = proje.paratonerler.filter((p) => p.yapi_id === y.id).map((p) => p.isim);
-    const aciklama = ustundekiler.length
-      ? t.ustundekilerleSilinecek(y.isim, ustundekiler.join(', '))
-      : t.silinecek(y.isim);
-    if (await onayla({ baslik: t.yapiSil, aciklama, onayEtiketi: m.genel.sil, tehlikeli: true })) guncelle(yapiSil(y.id));
+    sil(yapiSil(y.id), ustundekiler.length ? t.ustundekilerleSilindi(y.isim, ustundekiler.join(', ')) : t.silindi(y.isim));
   }
 
   return (
@@ -54,7 +43,7 @@ export function OgeListesi({ paratonerDuzenle, yapiDuzenle }: Props) {
               <button className="ikon-buton" onClick={() => paratonerDuzenle(p)} title={m.genel.duzenle}>
                 <Pencil size={13} />
               </button>
-              <button className="ikon-buton ikon-buton-tehlike" onClick={() => paratonerSilOnay(p)} title={m.genel.sil}>
+              <button className="ikon-buton ikon-buton-tehlike" onClick={() => sil(paratonerSil(p.id), t.silindi(p.isim))} title={m.genel.sil}>
                 <Trash2 size={13} />
               </button>
             </li>
@@ -85,7 +74,7 @@ export function OgeListesi({ paratonerDuzenle, yapiDuzenle }: Props) {
               <button className="ikon-buton" onClick={() => yapiDuzenle(y)} title={m.genel.duzenle}>
                 <Pencil size={13} />
               </button>
-              <button className="ikon-buton ikon-buton-tehlike" onClick={() => yapiSilOnay(y)} title={m.genel.sil}>
+              <button className="ikon-buton ikon-buton-tehlike" onClick={() => yapiyiSil(y)} title={m.genel.sil}>
                 <Trash2 size={13} />
               </button>
             </li>

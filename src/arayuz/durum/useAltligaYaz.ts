@@ -25,9 +25,9 @@ export function useAltligaYaz() {
 
   const yaz = useCallback(async () => {
     const altlik = proje.altlik ?? null;
-    if (!altlik) return bildir(m.dxf.altlikYok, 'hata');
-    if (!altlik.yol) return bildir(m.dxf.altlikYolYok, 'hata');
-    if (!proje.paratonerler.length) return bildir(m.dxf.paratonerYok, 'hata');
+    if (!altlik) return void bildir(m.dxf.altlikYok, 'hata');
+    if (!altlik.yol) return void bildir(m.dxf.altlikYolYok, 'hata');
+    if (!proje.paratonerler.length) return void bildir(m.dxf.paratonerYok, 'hata');
     if (yaziliyor) return;
     setYaziliyor(true);
     try {

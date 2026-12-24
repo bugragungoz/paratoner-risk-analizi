@@ -1,6 +1,8 @@
 // Masaüstü (Tauri) ve tarayıcı arasındaki farklar tek yerde.
 
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type { Metinler } from '../../dil';
 import { tr as TR } from '../../dil/tr';
@@ -193,7 +195,6 @@ export async function baslangicDosyasi(): Promise<string | null> {
 /** Program zaten açıkken bir proje dosyasına çift tıklanınca gelen yol. */
 export async function dosyaAcmaIstegiDinle(fn: (yol: string) => void): Promise<() => void> {
   if (!tauriMi()) return () => {};
-  const { listen } = await import('@tauri-apps/api/event');
   return listen<string>('proje-dosyasi-ac', (e) => fn(e.payload));
 }
 
@@ -248,7 +249,17 @@ export const pencere = {
     if (!tauriMi()) return () => {};
     return getCurrentWindow().onResized(fn);
   },
-  /** Çerçevesiz pencerede Windows görev çubuğu sorunu için tam ekranda dekorasyon açılır. */
+  async odakDegisince(fn: (odakta: boolean) => void): Promise<() => void> {
+    if (!tauriMi()) return () => {};
+    return getCurrentWindow().onFocusChanged((o) => fn(o.payload));
+  },
+  async tamEkranMi(): Promise<boolean> {
+    return tauriMi() ? getCurrentWindow().isFullscreen() : false;
+  },
+  /**
+   * Tam ekrana geçer ya da çıkar. Kaplı pencere önce küçültülür, yoksa Windows ekranın kenarında
+   * görev çubuğu kadar boşluk bırakır; çıkınca yeniden kaplanır.
+   */
   async tamEkranGecis(): Promise<void> {
     if (!tauriMi()) {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => {});
@@ -258,20 +269,63 @@ export const pencere = {
     const w = getCurrentWindow();
     if (await w.isFullscreen()) {
       await w.setFullscreen(false);
-      await w.setDecorations(false);
+      if (tamEkrandanOnceKapli) await w.maximize();
     } else {
-      await w.setDecorations(true);
+      tamEkrandanOnceKapli = await w.isMaximized();
+      if (tamEkrandanOnceKapli) await w.unmaximize();
       await w.setFullscreen(true);
     }
   },
-  async tamEkrandanCik(): Promise<void> {
-    if (!tauriMi()) return;
-    const w = getCurrentWindow();
-    if (await w.isFullscreen()) {
-      await w.setFullscreen(false);
-      await w.setDecorations(false);
+  /** Arayüz boyutu (yüzde). Tarayıcıda tarayıcının kendi yakınlaştırması kullanılır. */
+  async boyutAyarla(yuzde: number): Promise<void> {
+    if (tauriMi()) await getCurrentWebview().setZoom(yuzde / 100);
+  },
+  /** Sistemin çizdiği parçaların (sistem başlık çubuğu) açık/koyu hali; null: Windows'un ayarı. */
+  async temaAyarla(tema: 'light' | 'dark' | null): Promise<void> {
+    if (tauriMi()) await getCurrentWindow().setTheme(tema);
+  },
+};
+
+let tamEkrandanOnceKapli = false;
+
+/** Pencere açılırken Rust tarafında okunan ayarlar (src-tauri/src/pencere.rs). */
+export interface PencereAyari {
+  /** Açılışta ekranı kapla. */
+  doldur: boolean;
+  /** Programın kendi başlık çubuğu yerine Windows'un çubuğu. */
+  sistemCubugu: boolean;
+}
+
+export const pencereAyariOku = (): Promise<PencereAyari> => invoke('pencere_ayari_oku');
+export const pencereAyariYaz = (a: PencereAyari): Promise<void> => invoke('pencere_ayari_yaz', { ...a });
+
+// ---------------------------------------------------------------- Güncelleme (src-tauri/src/guncelleme.rs)
+
+export interface YeniSurum {
+  surum: string;
+  /** yyyy-aa-gg */
+  tarih: string;
+  yenilikler: string;
+  /** Kurulum paketinin boyutu (bayt); paket yoksa null. */
+  boyut: number | null;
+}
+
+export const guncelleme = {
+  sor: (): Promise<YeniSurum | null> => invoke('guncelleme_sor'),
+  /** Tamamlanınca true, iptal edilirse false. */
+  async indir(ilerleme: (bayt: number) => void): Promise<boolean> {
+    const birak = await listen<number>('guncelleme-ilerleme', (o) => ilerleme(o.payload));
+    try {
+      return await invoke<boolean>('guncelleme_indir');
+    } finally {
+      birak();
     }
   },
+  iptal: (): Promise<void> => invoke('guncelleme_iptal'),
+  /** Program kapanınca kurulumu bitirecek kopyayı başlatır. */
+  kur: (): Promise<void> => invoke('guncelleme_kur'),
+  /** Bir önceki güncellemenin sonucu ("tamam", "iptal", "hata-<kod>"); yoksa null. */
+  sonuc: (): Promise<string | null> => invoke('guncelleme_sonucu'),
 };
 
 /** Arayüz dilini Rust tarafına bildirir: dosya ve harita servisi mesajları ile Google/Nominatim istekleri bu dilde olur. */

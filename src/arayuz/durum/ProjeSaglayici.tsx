@@ -6,8 +6,9 @@ import { metinler } from '../../dil';
 import { ANAHTARSIZ, anahtarDurumu, type AnahtarDurumu } from '../harita/servisler';
 import { useEtkilesim } from '../ortak/Etkilesim';
 import { Wordmark } from '../ortak/Logo';
-import { dilAyarla, otomatikKayitYaz, tauriMi } from '../platform/tauri';
+import { dilAyarla, otomatikKayitYaz, pencere, tauriMi } from '../platform/tauri';
 import { ayarlariKaydet, ayarlariYukle, etkinTema, type UygulamaAyarlari } from './ayarlar';
+import { temaBul } from './temalar';
 import { BOS_DEPO, depoIndirgeyici } from './depo';
 import {
   YEDEK_ARALIGI_MS,
@@ -35,6 +36,8 @@ export interface ProjeBaglami {
   /** Harita, tablo, CSV ve raporun kullandığı TEK hesap sonucu. */
   sonuc: ProjeSonucu;
   guncelle: (fn: (p: Proje) => Proje, birlestir?: string) => void;
+  /** Siler ve altta "Geri al" düğmeli bir bildirim gösterir. */
+  sil: (fn: (p: Proje) => Proje, bildirim: string) => void;
   geriAl: () => void;
   yinele: () => void;
   geriAlinabilir: boolean;
@@ -82,7 +85,7 @@ const notOlustur = (a: AcilanProje): AcilisNotu | null =>
   a.uyarilar.length || a.proje.deltaT_onay_gerekli ? { uyarilar: a.uyarilar, deltaTOnayi: !!a.proje.deltaT_onay_gerekli } : null;
 
 export function ProjeSaglayici({ children }: { children: ReactNode }) {
-  const { bildir, etiketleriAyarla } = useEtkilesim();
+  const { bildir, bildirimKapat, etiketleriAyarla } = useEtkilesim();
   const [depo, dispatch] = useReducer(depoIndirgeyici, BOS_DEPO);
   const [ayarlar, setAyarlar] = useState<UygulamaAyarlari>(ayarlariYukle);
   // Arayüz dili: hesap sonucunun etiketleri ve mesajları da bu dilde üretilir.
@@ -156,13 +159,18 @@ export function ProjeSaglayici({ children }: { children: ReactNode }) {
 
   // Tema; "sistem" seçiliyse Windows'un açık/koyu ayarı değiştikçe izlenir.
   useEffect(() => {
-    const uygula = () => document.documentElement.setAttribute('data-tema', etkinTema(ayarlar.tema));
+    const uygula = () => document.documentElement.setAttribute('data-theme', etkinTema(ayarlar.tema));
     uygula();
+    pencere.temaAyarla(ayarlar.tema === 'sistem' ? null : temaBul(ayarlar.tema).koyu ? 'dark' : 'light').catch(() => {});
     if (ayarlar.tema !== 'sistem') return;
     const sorgu = window.matchMedia('(prefers-color-scheme: light)');
     sorgu.addEventListener('change', uygula);
     return () => sorgu.removeEventListener('change', uygula);
   }, [ayarlar.tema]);
+
+  useEffect(() => {
+    pencere.boyutAyarla(ayarlar.boyut).catch((e) => console.error('Arayüz boyutu ayarlanamadı:', e));
+  }, [ayarlar.boyut]);
 
   // Çalışma oturumu tarayıcı belleğine yazılır (yenileme ya da çökme sonrası kaldığı yerden devam).
   const sonDurum = useRef<{ proje: Proje; kaynak: Kaynak; kaydedilmemis: boolean } | null>(null);
@@ -218,6 +226,22 @@ export function ProjeSaglayici({ children }: { children: ReactNode }) {
   }, []);
   const geriAl = useCallback(() => dispatch({ tur: 'geriAl' }), []);
   const yinele = useCallback(() => dispatch({ tur: 'yinele' }), []);
+
+  const [silme, setSilme] = useState<{ onceki: Proje; bildirim: number } | null>(null);
+  const sil = useCallback(
+    (fn: (p: Proje) => Proje, bildirim: string) => {
+      if (!proje) return;
+      guncelle(fn);
+      setSilme({ onceki: proje, bildirim: bildir(bildirim, 'bilgi', { etiket: m.ust.geriAl, yap: geriAl }) });
+    },
+    [proje, guncelle, geriAl, bildir, m],
+  );
+  // Bildirimdeki "Geri al" yalnızca silmeyi geri alır: proje sonradan değişirse bildirim kapanır.
+  const sonAdim = depo.gecmis.at(-1);
+  useEffect(() => {
+    if (silme && sonAdim !== silme.onceki) bildirimKapat(silme.bildirim);
+  }, [silme, sonAdim, bildirimKapat]);
+
   const ayarGuncelle = useCallback((d: Partial<UygulamaAyarlari>) => setAyarlar((a) => ({ ...a, ...d })), []);
 
   const yeniProjeBaslat = useCallback(() => {
@@ -253,6 +277,7 @@ export function ProjeSaglayici({ children }: { children: ReactNode }) {
             proje,
             sonuc,
             guncelle,
+            sil,
             geriAl,
             yinele,
             geriAlinabilir: depo.gecmis.length > 0,
@@ -278,6 +303,7 @@ export function ProjeSaglayici({ children }: { children: ReactNode }) {
       proje,
       sonuc,
       guncelle,
+      sil,
       geriAl,
       yinele,
       depo.gecmis.length,

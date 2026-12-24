@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { eksikYapilar, hesabaGirenParatonerler, raporOzeti, type LatLng } from '../../core';
 import { useProje } from '../durum/ProjeSaglayici';
 import { IMLEC_OLAYI } from '../harita/Harita';
+import type { GuncellemeAsamasi } from '../durum/useGuncelleme';
 import { useMetinler } from '../ortak/useMetinler';
-
+import { DEPO_ADRESI } from '../ortak/yasal';
+import { disBaglantiAc } from '../platform/tauri';
 
 /** Fare haritadayken imlecin koordinatı. Kendi durumunu tutar: fare hareketi başka hiçbir şeyi yeniden çizmez. */
 function ImlecKoordinati() {
@@ -23,13 +25,21 @@ function ImlecKoordinati() {
   );
 }
 
+interface Props {
+  hesapTablosuAc: () => void;
+  ayarlariAc: () => void;
+  hakkindaAc: () => void;
+  guncelleme: GuncellemeAsamasi;
+}
+
 /**
  * Pencerenin altındaki durum çubuğu: projenin tek satırlık sonucu, sayılar, proje parametreleri
- * ve imleç koordinatı. Sonuç özetine tıklanınca ayrıntılı hesap açılır.
+ * imleç koordinatı ve sürüm. Sonuç özetine tıklanınca ayrıntılı hesap, sürüme tıklanınca Hakkında açılır.
  */
-export function DurumCubugu({ hesapTablosuAc, ayarlariAc }: { hesapTablosuAc: () => void; ayarlariAc: () => void }) {
+export function DurumCubugu({ hesapTablosuAc, ayarlariAc, hakkindaAc, guncelleme }: Props) {
   const { proje, sonuc } = useProje();
-  const t = useMetinler().durum;
+  const m = useMetinler();
+  const t = m.durum;
   const ozet = raporOzeti(sonuc);
   const etkin = hesabaGirenParatonerler(proje).length;
   const eksik = eksikYapilar(sonuc).length;
@@ -59,7 +69,16 @@ export function DurumCubugu({ hesapTablosuAc, ayarlariAc }: { hesapTablosuAc: ()
       <button className="durum-cubugu-oge durum-cubugu-parametre" onClick={ayarlariAc} title={t.parametreler}>
         Nk {proje.Nk ?? '–'} · ΔT {proje.deltaT_modu === 'paratoner' ? t.paratonerBazli : proje.deltaT !== null ? `${proje.deltaT} µs` : '–'}
       </button>
-      <span className="durum-cubugu-oge">NF C 17-102</span>
+      <button className="durum-cubugu-oge" onClick={hakkindaAc} title={t.surumIpucu}>
+        <span className="mono">v{__UYGULAMA_SURUMU__}</span>
+        {(guncelleme.tur === 'var' || guncelleme.tur === 'hazir') && <span className="durum-cubugu-yeni">, {t.yeniVar(guncelleme.yeni.surum)}</span>}
+        {guncelleme.tur === 'iniyor' && (
+          <span className="durum-cubugu-yeni">, {t.iniyor(m.cizim.yuzde(String(Math.floor((100 * guncelleme.inen) / (guncelleme.yeni.boyut ?? 1)))))}</span>
+        )}
+      </button>
+      <button className="durum-cubugu-oge" onClick={() => disBaglantiAc(DEPO_ADRESI)} title={DEPO_ADRESI}>
+        {t.projeSayfasi}
+      </button>
     </footer>
   );
 }

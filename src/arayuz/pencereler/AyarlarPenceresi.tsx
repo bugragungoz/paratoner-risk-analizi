@@ -1,20 +1,26 @@
+// Ayarlar: solda bölümler, sağda seçili bölüm. Her değişiklik hemen uygulanır ve saklanır; Kaydet yoktur.
+
 import { useCallback, useEffect, useState } from 'react';
-import { DILLER } from '../../dil';
-import { RefreshCw } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { FileText, FolderClock, Info, Layers, ListChecks, Map as HaritaIkonu, Palette, RefreshCw, type LucideIcon } from 'lucide-react';
 import { cihazAyarla, deltaTAyarla, deltaTModuAyarla, hEsikleriAyarla, nkAyarla, tesisAdresiAyarla } from '../durum/eylemler';
 import { useProje } from '../durum/ProjeSaglayici';
 import { DeltaTSecici, MGM_BAGLANTISI } from '../paneller/ProjeParametreleriPaneli';
-import { Anahtar } from '../ortak/Anahtar';
+import type { Guncelleme } from '../durum/useGuncelleme';
+import type { PencereAyarlari } from '../durum/usePencereAyari';
+import { AyarSatiri, Parcali } from '../ortak/AyarSatiri';
 import { DegerListesi } from '../ortak/DegerListesi';
 import { MuhendisAlanlari } from '../ortak/MuhendisAlanlari';
 import { CProfilleriAyarlari } from './CProfilleriAyarlari';
+import { GorunumAyarlari } from './GorunumAyarlari';
+import { HakkindaBolumu } from './HakkindaBolumu';
 import { HaritaServisleriAyarlari } from './HaritaServisleriAyarlari';
-import { Pencere } from '../ortak/Pencere';
+import { bildirimiKoru } from '../ortak/bildirimiKoru';
 import { SayiGirdisi } from '../ortak/SayiGirdisi';
 import { disBaglantiAc, otomatikKayitlariListele, tauriMi, type OtomatikKayitBilgisi } from '../platform/tauri';
 import { useMetinler } from '../ortak/useMetinler';
 
-export type AyarSekmesi = 'proje' | 'profiller' | 'rapor' | 'harita' | 'uygulama';
+export type AyarSekmesi = 'gorunum' | 'proje' | 'profiller' | 'rapor' | 'harita' | 'kayitlar' | 'hakkinda';
 
 const tarih = (ms: number, yerel: string) => new Date(ms).toLocaleString(yerel, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const boyut = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
@@ -41,13 +47,13 @@ function OtomatikKayitlar({ kurtarmaAc }: { kurtarmaAc: (yol: string) => void })
   }, [yenile, sonOtomatikKayit]);
 
   return (
-    <div className="form-dikey">
-      <div className="alan-etiketi satir-icinde">
+    <section className="ayar-grubu">
+      <h4 className="satir-icinde">
         <span>{t.kayitlar}</span>
         <button className="ikon-buton" onClick={yenile} title={t.yenile}>
           <RefreshCw size={13} />
         </button>
-      </div>
+      </h4>
       {liste && <div className="yol-metni">{liste.klasor}</div>}
       {hata && <p className="ipucu-kucuk">{t.listeOkunamadi(hata)}</p>}
       {liste && liste.kayitlar.length === 0 && <p className="ipucu-kucuk">{t.kayitYok}</p>}
@@ -69,156 +75,184 @@ function OtomatikKayitlar({ kurtarmaAc }: { kurtarmaAc: (yol: string) => void })
           ))}
         </div>
       )}
-      <p className="ipucu-kucuk">{t.kayitNotu}</p>
+      <p className="ayar-notu">{t.kayitNotu}</p>
+    </section>
+  );
+}
+
+/** Açık projenin hesap girdileri. */
+function ProjeAyarlari() {
+  const { proje, guncelle } = useProje();
+  const m = useMetinler();
+  const t = m.ayarlar;
+  const paratonerBazli = proje.deltaT_modu === 'paratoner';
+  const ozelDeltaTli = proje.paratonerler.filter((p) => p.deltaT != null).length;
+  return (
+    <div className="form-dikey">
+      <label>
+        {t.nk}
+        <SayiGirdisi deger={proje.Nk} degisti={(n) => guncelle(nkAyarla(n), 'nk')} asgari={0} asgariHaric placeholder={m.genel.zorunlu} className={proje.Nk == null ? 'girdi-eksik' : ''} />
+      </label>
+      <button className="baglanti-buton" onClick={() => disBaglantiAc(MGM_BAGLANTISI)}>
+        {t.mgm}
+      </button>
+
+      <hr className="bolum-ayirici" />
+      <div className="alan-etiketi">{t.deltaTBaslik}</div>
+      <div className="secim-kartlari">
+        <button type="button" className={!paratonerBazli ? 'secim-karti secili' : 'secim-karti'} onClick={() => guncelle(deltaTModuAyarla('proje'))}>
+          <b>{t.projeBazli}</b>
+          <span>{t.projeBazliAciklama}</span>
+        </button>
+        <button type="button" className={paratonerBazli ? 'secim-karti secili' : 'secim-karti'} onClick={() => guncelle(deltaTModuAyarla('paratoner'))}>
+          <b>{t.paratonerBazli}</b>
+          <span>{t.paratonerBazliAciklama}</span>
+        </button>
+      </div>
+      <label>
+        {paratonerBazli ? t.varsayilanDeltaT : t.projeDeltaT}
+        <DeltaTSecici deger={proje.deltaT_onay_gerekli ? null : proje.deltaT} degisti={(d) => guncelle(deltaTAyarla(d))} />
+      </label>
+      {!paratonerBazli && ozelDeltaTli > 0 && (
+        <p className="ipucu-kucuk">{t.ozelDeltaT(ozelDeltaTli)}</p>
+      )}
+      <label>
+        {t.cihaz}
+        <input value={proje.cihaz ?? ''} onChange={(e) => guncelle(cihazAyarla(e.target.value), 'cihaz')} placeholder={t.cihazIpucu} />
+      </label>
+
+      <hr className="bolum-ayirici" />
+      <div className="alan-etiketi">{t.cemberler}</div>
+      <DegerListesi degerler={proje.h_esikleri_varsayilan} degisti={(d) => guncelle(hEsikleriAyarla(d))} />
+
+      <label>
+        {t.tesisAdresi}
+        <input value={proje.tesis_adresi ?? ''} onChange={(e) => guncelle(tesisAdresiAyarla(e.target.value), 'tesis-adresi')} placeholder={t.bosKapak} />
+      </label>
     </div>
   );
 }
 
-export function AyarlarPenceresi({ kapat, ilkSekme = 'proje', kurtarmaAc }: { kapat: () => void; ilkSekme?: AyarSekmesi; kurtarmaAc: (yol: string) => void }) {
-  const { proje, guncelle, ayarlar, ayarGuncelle } = useProje();
+function RaporAyarlari() {
+  const { ayarlar, ayarGuncelle } = useProje();
+  const t = useMetinler().ayarlar;
+  return (
+    <div className="form-dikey">
+      <label>
+        {t.firma}
+        <input value={ayarlar.firmaAdi} onChange={(e) => ayarGuncelle({ firmaAdi: e.target.value })} placeholder={t.bosKapak} />
+      </label>
+      <MuhendisAlanlari />
+      <p className="ipucu-kucuk">{t.raporNotu}</p>
+    </div>
+  );
+}
+
+function KayitAyarlari({ kurtarmaAc }: { kurtarmaAc: (yol: string) => void }) {
+  const { ayarlar, ayarGuncelle } = useProje();
+  const t = useMetinler().ayarlar;
+  if (!tauriMi()) return <p className="ayar-notu">{t.tarayiciNotu}</p>;
+  return (
+    <>
+      <section className="ayar-grubu">
+        <AyarSatiri id="otomatik-kayit" ad={t.otomatikKayit} deger={ayarlar.otomatikKayit} degisti={(v) => ayarGuncelle({ otomatikKayit: v })} />
+        <div className="ayar-aciklamasi">{t.klasor}</div>
+        <Parcali
+          ad={t.klasor}
+          deger={ayarlar.otomatikKayitKonumu}
+          secenekler={[
+            ['masaustu', t.masaustunde],
+            ['belgeler', t.belgelerde],
+          ]}
+          degisti={(otomatikKayitKonumu) => ayarGuncelle({ otomatikKayitKonumu })}
+        />
+      </section>
+      <OtomatikKayitlar kurtarmaAc={kurtarmaAc} />
+    </>
+  );
+}
+
+const SEKMELER: readonly (readonly [AyarSekmesi, LucideIcon])[] = [
+  ['gorunum', Palette],
+  ['proje', ListChecks],
+  ['profiller', Layers],
+  ['rapor', FileText],
+  ['harita', HaritaIkonu],
+  ['kayitlar', FolderClock],
+  ['hakkinda', Info],
+];
+
+interface Props {
+  kapat: () => void;
+  sekme: AyarSekmesi;
+  sekmeSec: (s: AyarSekmesi) => void;
+  pencere: PencereAyarlari;
+  guncelleme: Guncelleme;
+  kurtarmaAc: (yol: string) => void;
+  dxfKilavuzuAc: () => void;
+  kisayollarAc: () => void;
+}
+
+export function AyarlarPenceresi({ kapat, sekme, sekmeSec, pencere, guncelleme, kurtarmaAc, dxfKilavuzuAc, kisayollarAc }: Props) {
   const m = useMetinler();
   const t = m.ayarlar;
-  const [sekme, setSekme] = useState<AyarSekmesi>(ilkSekme);
-  const masaustu = tauriMi();
-  const paratonerBazli = proje.deltaT_modu === 'paratoner';
-  const ozelDeltaTli = proje.paratonerler.filter((p) => p.deltaT != null).length;
+  const adlar: Record<AyarSekmesi, string> = {
+    gorunum: t.sekmeGorunum,
+    proje: t.sekmeProje,
+    profiller: t.sekmeProfiller,
+    rapor: t.sekmeRapor,
+    harita: t.sekmeHarita,
+    kayitlar: t.sekmeKayitlar,
+    hakkinda: t.sekmeHakkinda,
+  };
 
   return (
-    <Pencere acik kapat={kapat} baslik={t.baslik} boyut="genis">
-      <div className="sekmeler" role="tablist">
-        {(
-          [
-            ['proje', t.sekmeProje],
-            ['profiller', t.sekmeProfiller],
-            ['rapor', t.sekmeRapor],
-            ['harita', t.sekmeHarita],
-            ['uygulama', t.sekmeUygulama],
-          ] as const
-        ).map(([s, etiket]) => (
-          <button key={s} role="tab" aria-selected={sekme === s} className={sekme === s ? 'sekme aktif' : 'sekme'} onClick={() => setSekme(s)}>
-            {etiket}
-          </button>
-        ))}
-      </div>
-
-      {sekme === 'proje' && (
-        <div className="form-dikey">
-          <label>
-            {t.nk}
-            <SayiGirdisi deger={proje.Nk} degisti={(n) => guncelle(nkAyarla(n), 'nk')} asgari={0} asgariHaric placeholder={m.genel.zorunlu} className={proje.Nk == null ? 'girdi-eksik' : ''} />
-          </label>
-          <button className="baglanti-buton" onClick={() => disBaglantiAc(MGM_BAGLANTISI)}>
-            {t.mgm}
-          </button>
-
-          <hr className="bolum-ayirici" />
-          <div className="alan-etiketi">{t.deltaTBaslik}</div>
-          <div className="secim-kartlari">
-            <button type="button" className={!paratonerBazli ? 'secim-karti secili' : 'secim-karti'} onClick={() => guncelle(deltaTModuAyarla('proje'))}>
-              <b>{t.projeBazli}</b>
-              <span>{t.projeBazliAciklama}</span>
-            </button>
-            <button type="button" className={paratonerBazli ? 'secim-karti secili' : 'secim-karti'} onClick={() => guncelle(deltaTModuAyarla('paratoner'))}>
-              <b>{t.paratonerBazli}</b>
-              <span>{t.paratonerBazliAciklama}</span>
-            </button>
-          </div>
-          <label>
-            {paratonerBazli ? t.varsayilanDeltaT : t.projeDeltaT}
-            <DeltaTSecici deger={proje.deltaT_onay_gerekli ? null : proje.deltaT} degisti={(d) => guncelle(deltaTAyarla(d))} />
-          </label>
-          {!paratonerBazli && ozelDeltaTli > 0 && (
-            <p className="ipucu-kucuk">{t.ozelDeltaT(ozelDeltaTli)}</p>
-          )}
-          <label>
-            {t.cihaz}
-            <input value={proje.cihaz ?? ''} onChange={(e) => guncelle(cihazAyarla(e.target.value), 'cihaz')} placeholder={t.cihazIpucu} />
-          </label>
-
-          <hr className="bolum-ayirici" />
-          <div className="alan-etiketi">{t.cemberler}</div>
-          <DegerListesi degerler={proje.h_esikleri_varsayilan} degisti={(d) => guncelle(hEsikleriAyarla(d))} />
-
-          <label>
-            {t.tesisAdresi}
-            <input value={proje.tesis_adresi ?? ''} onChange={(e) => guncelle(tesisAdresiAyarla(e.target.value), 'tesis-adresi')} placeholder={t.bosKapak} />
-          </label>
-        </div>
-      )}
-
-      {sekme === 'rapor' && (
-        <div className="form-dikey">
-          <label>
-            {t.firma}
-            <input value={ayarlar.firmaAdi} onChange={(e) => ayarGuncelle({ firmaAdi: e.target.value })} placeholder={t.bosKapak} />
-          </label>
-          <MuhendisAlanlari />
-          <p className="ipucu-kucuk">{t.raporNotu}</p>
-        </div>
-      )}
-
-      {sekme === 'profiller' && <CProfilleriAyarlari />}
-
-      {sekme === 'harita' && <HaritaServisleriAyarlari />}
-
-      {sekme === 'uygulama' && (
-        <div className="form-dikey">
-          <div>
-            <div className="alan-etiketi">{t.dil}</div>
-            <div className="form-grid-2">
-              {DILLER.map((d) => (
-                <button key={d} type="button" lang={d} className={ayarlar.dil === d ? 'mod-aktif' : ''} aria-pressed={ayarlar.dil === d} onClick={() => ayarGuncelle({ dil: d })}>
-                  {m.dil[d]}
-                </button>
-              ))}
+    <Dialog.Root open onOpenChange={(a) => !a && kapat()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="pencere-arkaplan" />
+        <Dialog.Content className="pencere ayarlar" aria-describedby={undefined} onPointerDownOutside={bildirimiKoru}>
+          <nav className="ayarlar-bolumler" aria-label={t.baslik}>
+            <Dialog.Title className="ayarlar-baslik">{t.baslik}</Dialog.Title>
+            {SEKMELER.map(([s, Ikon]) => (
+              <button key={s} type="button" className="ayarlar-bolum" aria-current={s === sekme} onClick={() => sekmeSec(s)}>
+                <Ikon size={17} /> <span>{adlar[s]}</span>
+              </button>
+            ))}
+            <div className="ayarlar-surum">
+              {m.genel.uygulamaAdi}
+              <span className="mono">{__UYGULAMA_SURUMU__}</span>
             </div>
-            <p className="ipucu-kucuk">{t.dilNotu}</p>
-          </div>
-          <hr className="bolum-ayirici" />
-          <div>
-            <div className="alan-etiketi">{t.tema}</div>
-            <div className="form-grid-3">
-              {(
-                [
-                  ['dark', t.koyu],
-                  ['light', t.acik],
-                  ['sistem', t.sistem],
-                ] as const
-              ).map(([t, etiket]) => (
-                <button key={t} type="button" className={ayarlar.tema === t ? 'mod-aktif' : ''} aria-pressed={ayarlar.tema === t} onClick={() => ayarGuncelle({ tema: t })}>
-                  {etiket}
-                </button>
-              ))}
+          </nav>
+          <div className="ayarlar-sag">
+            {/* key: her bölüm en üstten açılır. */}
+            <div className="ayarlar-govde" key={sekme}>
+              {sekme !== 'hakkinda' && (
+                <header>
+                  <h3>{adlar[sekme]}</h3>
+                  <p>{t.aciklamalar[sekme]}</p>
+                </header>
+              )}
+              {sekme === 'gorunum' && <GorunumAyarlari pencere={pencere} />}
+              {sekme === 'proje' && <ProjeAyarlari />}
+              {sekme === 'profiller' && <CProfilleriAyarlari />}
+              {sekme === 'rapor' && <RaporAyarlari />}
+              {sekme === 'harita' && <HaritaServisleriAyarlari />}
+              {sekme === 'kayitlar' && <KayitAyarlari kurtarmaAc={kurtarmaAc} />}
+              {sekme === 'hakkinda' && (
+                <HakkindaBolumu guncelleme={guncelleme} haritaKilavuzuAc={() => sekmeSec('harita')} dxfKilavuzuAc={dxfKilavuzuAc} kisayollarAc={kisayollarAc} />
+              )}
             </div>
+            <footer className="ayarlar-alt">
+              <span>{t.kendiKaydeder}</span>
+              <Dialog.Close asChild>
+                <button type="button" className={guncelleme.asama.tur === 'var' || guncelleme.asama.tur === 'hazir' ? '' : 'buton-birincil'}>
+                  {t.bitti}
+                </button>
+              </Dialog.Close>
+            </footer>
           </div>
-          <hr className="bolum-ayirici" />
-          <Anahtar
-            id="otomatik-kayit"
-            checked={ayarlar.otomatikKayit}
-            onCheckedChange={(v) => ayarGuncelle({ otomatikKayit: v })}
-            etiket={t.otomatikKayit}
-            disabled={!masaustu}
-          />
-          {masaustu ? (
-            <>
-              <div>
-                <div className="alan-etiketi">{t.klasor}</div>
-                <div className="form-grid-2">
-                  <button type="button" className={ayarlar.otomatikKayitKonumu === 'masaustu' ? 'mod-aktif' : ''} onClick={() => ayarGuncelle({ otomatikKayitKonumu: 'masaustu' })}>
-                    {t.masaustunde}
-                  </button>
-                  <button type="button" className={ayarlar.otomatikKayitKonumu === 'belgeler' ? 'mod-aktif' : ''} onClick={() => ayarGuncelle({ otomatikKayitKonumu: 'belgeler' })}>
-                    {t.belgelerde}
-                  </button>
-                </div>
-              </div>
-              <OtomatikKayitlar kurtarmaAc={kurtarmaAc} />
-            </>
-          ) : (
-            <p className="ipucu-kucuk">{t.tarayiciNotu}</p>
-          )}
-        </div>
-      )}
-    </Pencere>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

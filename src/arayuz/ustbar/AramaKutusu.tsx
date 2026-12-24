@@ -85,7 +85,7 @@ export function AramaKutusu({ git, merkez }: { git: (lat: number, lng: number) =
   }
 
   return (
-    <div className="arama-kutusu-ustbar" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAcik(false)}>
+    <div className="arama-kutusu" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAcik(false)}>
       <form
         className="arama-input-satir"
         onSubmit={(e) => {

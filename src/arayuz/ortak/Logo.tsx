@@ -13,10 +13,10 @@ export function ParatonerIsareti({ boyut = 16, cizgi = 1.6, className }: { boyut
 }
 
 /** Bugra Wordmark: işaret + ad. */
-export function Wordmark({ boyut = 'normal' }: { boyut?: 'normal' | 'buyuk' }) {
+export function Wordmark() {
   return (
-    <span className={`wordmark wordmark-${boyut}`}>
-      <ParatonerIsareti boyut={boyut === 'buyuk' ? 28 : 16} className="wordmark-isaret" />
+    <span className="wordmark">
+      <ParatonerIsareti boyut={16} className="wordmark-isaret" />
       <span>Paratoner Risk Analizi</span>
     </span>
   );

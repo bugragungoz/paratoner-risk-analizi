@@ -1,73 +1,9 @@
 /* Bugra tasarım sistemi: tokenlar ve temel bileşenler.
  *
- * Kaynak: Bugra Design System (claude.ai, sürüm 3) — tokens.json ve components/bundle.css.
- * Değerler oradan birebir alınmıştır; uygulamaya özel eklemeler "(eklendi)" diye işaretlidir.
- * Renk değerini bu dosya dışında yazmayın, tokenları kullanın.
+ * Ölçüler ve bileşenler burada, renkler temalar.css'tedir (kök öğedeki data-theme ile seçilir).
+ * Masaüstü programı ve Keşif bu dosyayı paylaşır; masaüstünün daha sık ölçüleri arayuz.css'tedir.
+ * Renk değerini başka yerde yazmayın, tokenları kullanın.
  */
-
-/* ------------------------------------------------------------------ Tokenlar: koyu (varsayılan) */
-:root,
-:root[data-tema="dark"] {
-  color-scheme: dark;
-  --bg: #131110;
-  --surface: #1b1917;
-  --surface-2: #24211e;
-  --ink: #f4f1ec;
-  --muted: #a29b91;
-  --line: rgba(244, 241, 236, 0.09);
-  --line-strong: rgba(244, 241, 236, 0.18);
-  --border-control: #857e74;
-  --accent: #3ddc84;
-  --accent-hover: #6ff0a8;
-  --accent-quiet: rgba(61, 220, 132, 0.13);
-  --accent-ink: #3ddc84;
-  --on-accent: #131110;
-  --code-bg: #0c0b0a;
-  --code-muted: #8d867c;
-  --ok: #7fc98a;
-  --warn: #e8705a;
-  --info: #8ab8e8;
-  /* (eklendi) Hesabı durdurmayan uyarılar için; hata = warn. 4,5:1 üzeri. */
-  --caution: #e3b341;
-  --scrim: rgba(0, 0, 0, 0.6);
-  --disabled-ink: rgba(244, 241, 236, 0.38);
-  --disabled-fill: rgba(244, 241, 236, 0.12);
-  --selection: rgba(61, 220, 132, 0.32);
-  --focus-ring: var(--accent);
-  --shadow-menu: 0 18px 44px rgba(0, 0, 0, 0.55);
-  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
-}
-
-/* ------------------------------------------------------------------ Tokenlar: açık (türetilmiş) */
-:root[data-tema="light"] {
-  color-scheme: light;
-  --bg: #f6f3ee;
-  --surface: #ffffff;
-  --surface-2: #ebe7e0;
-  --ink: #131110;
-  --muted: #5f5850;
-  --line: rgba(19, 17, 16, 0.1);
-  --line-strong: rgba(19, 17, 16, 0.2);
-  --border-control: #7a7369;
-  --accent: #3ddc84;
-  --accent-hover: #2fc274;
-  --accent-quiet: rgba(8, 107, 55, 0.12);
-  --accent-ink: #086b37;
-  --on-accent: #131110;
-  --code-bg: #efebe4;
-  --code-muted: #6b645b;
-  --ok: #1a6e33;
-  --warn: #a63a25;
-  --info: #1a5a94;
-  --caution: #8a5a00;
-  --scrim: rgba(19, 17, 16, 0.4);
-  --disabled-ink: rgba(19, 17, 16, 0.38);
-  --disabled-fill: rgba(19, 17, 16, 0.12);
-  --selection: rgba(8, 107, 55, 0.22);
-  --focus-ring: var(--accent-ink);
-  --shadow-menu: 0 18px 44px rgba(19, 17, 16, 0.16);
-  --shadow-dialog: 0 24px 64px rgba(19, 17, 16, 0.2);
-}
 
 /* ------------------------------------------------------------------ Tokenlar: temadan bağımsız */
 :root {
@@ -85,10 +21,16 @@
      alanların köşesidir (= radius-sm). */
   --radius-2xs: 4px;
   --radius-xs: 7px;
-  --radius-sm: 10px;
-  --radius: 10px;
-  --radius-box: 14px;
+  /* Temalar köşeleri de değiştirebilir (--radius-window, -panel, -control, -button). */
+  --radius-sm: var(--radius-control, 10px);
+  --radius: var(--radius-control, 10px);
+  --radius-box: var(--radius-panel, 14px);
+  --radius-diyalog: var(--radius-window, 14px);
+  --radius-dugme: var(--radius-button, 999px);
   --pill: 999px;
+
+  --shadow-menu: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.45);
 
   --target-min: 48px;
   --control-sm: 34px;
@@ -146,7 +88,7 @@ button {
   min-height: var(--control-sm);
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--pill);
+  border-radius: var(--radius-dugme);
   background: transparent;
   color: var(--ink);
   font-weight: 500;
@@ -190,7 +132,7 @@ button.ikon-buton {
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: var(--pill);
+  border-radius: var(--radius-dugme);
   background: transparent;
   color: var(--muted);
   flex-shrink: 0;
@@ -283,7 +225,7 @@ input.girdi-hatali, select.girdi-hatali { border-color: var(--warn) !important; 
   transform: translate(-50%, -50%);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-diyalog);
   box-shadow: var(--shadow-dialog);
   animation: bugra-diyalog var(--dur-medium) var(--ease-enter);
 }
@@ -326,7 +268,7 @@ input.girdi-hatali, select.girdi-hatali { border-color: var(--warn) !important; 
 .sag-tik-menu hr { border: none; border-top: 1px solid var(--line); margin: 6px 4px; }
 
 /* ------------------------------------------------------------------ Bildirim (Snackbar) */
-.bildirim-kap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12000; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; pointer-events: none; }
+.bildirim-kap { position: fixed; bottom: var(--bildirim-alt, 18px); left: 50%; transform: translateX(-50%); z-index: 12000; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; pointer-events: none; }
 .bildirim {
   display: flex;
   align-items: center;

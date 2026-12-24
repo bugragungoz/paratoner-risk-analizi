@@ -96,10 +96,10 @@ export const tr = {
     // Altlık çizimine yazılan yazılar
     mast: (mast: string, uc: string) => `Mast ${mast} m · uç ${uc} m`,
     devreDisi: 'devre dışı',
-    // Dosya menüsü
+    // Program menüsü
     menu: "Paratonerleri altlık DXF'ine yaz…",
     filtre: 'AutoCAD DXF',
-    altlikYok: "Önce Dosya menüsünden bir DXF altlık açın: paratonerler o çizime yazılır.",
+    altlikYok: "Önce program menüsünden bir DXF altlık açın: paratonerler o çizime yazılır.",
     altlikYolYok: 'Altlık dosyasının yolu yalnızca masaüstü programında bilinir.',
     paratonerYok: 'Projede paratoner yok.',
     kaydedildi: (yol: string) =>

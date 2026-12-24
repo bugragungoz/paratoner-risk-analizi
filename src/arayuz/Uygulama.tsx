@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { projeOrtasi, type LatLng, type Paratoner, type Seviye, type Yapi } from '../core';
-import { paratonerEkle, paratonerGuncelle, paratonerTasi, parselAyarla, poligonGuncelle, yapiEkle, yapiGuncelle } from './durum/eylemler';
+import { projeOrtasi, yeniKotSeviyesi, type LatLng, type Paratoner, type Seviye, type Yapi } from '../core';
+import { kotEkle, paratonerEkle, paratonerGuncelle, paratonerTasi, parselAyarla, poligonGuncelle, yapiEkle, yapiGuncelle } from './durum/eylemler';
 import { useProje } from './durum/ProjeSaglayici';
 import { useDosyaIslemleri } from './durum/useDosyaIslemleri';
 import { Harita, type AltlikGorunumu, type CizimModu, type HaritaApi, type HaritaGorunumu } from './harita/Harita';
@@ -26,21 +26,27 @@ import { useAltlik } from './durum/useAltlik';
 import { useAltligaYaz } from './durum/useAltligaYaz';
 import { useKmlIslemleri } from './durum/useKmlIslemleri';
 import { StreetViewPaneli } from './pencereler/StreetViewPaneli';
-import { HakkindaPenceresi } from './pencereler/HakkindaPenceresi';
+import { KomutArama } from './pencereler/KomutArama';
+import type { Komut } from './durum/komutBul';
+import { BosEkran } from './paneller/BosEkran';
+import { BOYUTLAR } from './durum/ayarlar';
+import { useGuncelleme } from './durum/useGuncelleme';
+import { usePencereAyari } from './durum/usePencereAyari';
 import { KosullarPenceresi } from './pencereler/KosullarPenceresi';
 import { KOSUL_SURUMU } from './ortak/yasal';
 import { KisayollarPenceresi } from './pencereler/KisayollarPenceresi';
 import { YapiFormu } from './pencereler/YapiFormu';
-import { baslangicDosyasi, dosyaAcmaIstegiDinle, pencere } from './platform/tauri';
+import { baslangicDosyasi, dosyaAcmaIstegiDinle, pencere, tauriMi } from './platform/tauri';
 import { BaslikCubugu } from './ustbar/BaslikCubugu';
 import { SagTikMenu } from './ustbar/SagTikMenu';
-import { UstBar } from './ustbar/UstBar';
+import { HaritaAraclari } from './ustbar/HaritaAraclari';
+import type { ProgramKomutlari } from './ustbar/ProgramMenusu';
 
 const ilkGorunum = (): HaritaGorunumu => ({ hEsikleri: new Set<number>(), seviyeler: new Set<Seviye>(['IV']), izolasyon: false, odakYapiId: null });
 
 export function Uygulama() {
-  const { proje, guncelle, geriAl, yinele, geriAlinabilir, yinelenebilir, kaydedilmemis, acilisNotu, ayarlar, ayarGuncelle } = useProje();
-  const { onayla } = useEtkilesim();
+  const { proje, guncelle, geriAl, yinele, kaydedilmemis, acilisNotu, ayarlar, ayarGuncelle } = useProje();
+  const { onayla, bildir } = useEtkilesim();
   const m = useMetinler();
   const haritaRef = useRef<HaritaApi | null>(null);
 
@@ -53,8 +59,9 @@ export function Uygulama() {
   const [yeniYapiPoligonu, setYeniYapiPoligonu] = useState<LatLng[] | null>(null);
   const [duzenlenenYapi, setDuzenlenenYapi] = useState<Yapi | null>(null);
   const [poligonDuzenlenen, setPoligonDuzenlenen] = useState<string | null>(null);
-  const [acikPencere, setAcikPencere] = useState<'hesap' | 'rapor' | 'ayarlar' | 'hakkinda' | 'kisayollar' | 'dxfKilavuzu' | null>(null);
-  const [ayarSekmesi, setAyarSekmesi] = useState<AyarSekmesi>('proje');
+  const [acikPencere, setAcikPencere] = useState<'hesap' | 'rapor' | 'ayarlar' | 'kisayollar' | 'dxfKilavuzu' | 'komut' | null>(null);
+  const [ayarSekmesi, setAyarSekmesi] = useState<AyarSekmesi>('gorunum');
+  const pencereAyari = usePencereAyari();
 
   // Yalnızca geliştirme modunda: tarayıcıda uçtan uca test için harita API'si.
   useEffect(() => {
@@ -119,6 +126,13 @@ export function Uygulama() {
     };
   }, []);
 
+  const kosullarKabul = ayarlar.kosullarKabul === KOSUL_SURUMU;
+  const kapanisIzni = useRef(false);
+  const kapanisaIzinVer = useCallback(() => {
+    kapanisIzni.current = true;
+  }, []);
+  const guncelleme = useGuncelleme({ acilistaSor: ayarlar.guncellemeSor && kosullarKabul, degisiklikleriKoru: dosya.degisiklikleriKoru, kapanisaIzinVer });
+
   const koru = useRef(dosya.degisiklikleriKoru);
   useLayoutEffect(() => {
     koru.current = dosya.degisiklikleriKoru;
@@ -127,7 +141,7 @@ export function Uygulama() {
     let kaldir: (() => void) | undefined;
     let iptal = false;
     pencere
-      .kapanisiDinle(() => koru.current())
+      .kapanisiDinle(async () => kapanisIzni.current || koru.current())
       .then((k) => (iptal ? k() : (kaldir = k)))
       .catch((e) => console.error('Kapanış dinlenemedi:', e));
     return () => {
@@ -136,7 +150,7 @@ export function Uygulama() {
     };
   }, []);
 
-  const ayarlariAc = useCallback((sekme: AyarSekmesi = 'proje') => {
+  const ayarlariAc = useCallback((sekme: AyarSekmesi = 'gorunum') => {
     setAyarSekmesi(sekme);
     setAcikPencere('ayarlar');
   }, []);
@@ -152,9 +166,19 @@ export function Uygulama() {
     [proje.kot_seviyeleri.length, onayla, m],
   );
 
+  /** Boş projede ilk adım: gerekirse zemin kotunu ekler, sonra yapı çizimini başlatır. */
+  function ilkYapiyaBasla() {
+    if (proje.kot_seviyeleri.length === 0) {
+      guncelle(kotEkle(yeniKotSeviyesi(m.bosEkran.zemin, 0, '')));
+      bildir(m.bosEkran.zeminEklendi);
+    }
+    setMod('yapi');
+  }
+
   // Genel klavye kısayolları. Çizim modlarında Ctrl+Z haritaya aittir (son noktayı geri alır).
   useEffect(() => {
     function tus(e: KeyboardEvent) {
+      if (!kosullarKabul) return;
       const hedef = e.target as HTMLElement | null;
       const yaziyor = !!hedef && (hedef.tagName === 'INPUT' || hedef.tagName === 'TEXTAREA' || hedef.isContentEditable);
       const cizimde = mod === 'yapi' || mod === 'parsel' || mod === 'olcum';
@@ -169,6 +193,21 @@ export function Uygulama() {
       } else if (ctrl && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         yeni();
+      } else if (ctrl && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setAcikPencere('rapor');
+      } else if (ctrl && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setAcikPencere('komut');
+      } else if (ctrl && e.key === ',') {
+        e.preventDefault();
+        ayarlariAc();
+      } else if (ctrl && tauriMi() && ['+', '=', '-', '0'].includes(e.key)) {
+        // Tarayıcıda bu tuşlar tarayıcının kendi yakınlaştırmasıdır.
+        e.preventDefault();
+        const i = BOYUTLAR.findIndex((b) => b === ayarlar.boyut) + (e.key === '-' ? -1 : 1);
+        const boyut = e.key === '0' ? 100 : BOYUTLAR[i];
+        if (boyut) ayarGuncelle({ boyut });
       } else if (e.key === 'F1') {
         e.preventDefault();
         setAcikPencere('kisayollar');
@@ -181,13 +220,11 @@ export function Uygulama() {
       } else if (e.key === 'F11') {
         e.preventDefault();
         pencere.tamEkranGecis();
-      } else if (e.key === 'Escape') {
-        pencere.tamEkrandanCik();
       }
     }
     window.addEventListener('keydown', tus);
     return () => window.removeEventListener('keydown', tus);
-  }, [mod, kaydet, farkliKaydet, ac, yeni, geriAl, yinele]);
+  }, [mod, kaydet, farkliKaydet, ac, yeni, geriAl, yinele, ayarlariAc, ayarlar.boyut, ayarGuncelle, kosullarKabul]);
 
   function poligonDuzenlemeBitir() {
     const id = poligonDuzenlenen;
@@ -196,33 +233,80 @@ export function Uygulama() {
     if (yapi) setDuzenlenenYapi(yapi);
   }
 
+  const program: ProgramKomutlari = {
+    yeni: () => void yeni(),
+    ac: () => void ac(),
+    sonDosyaAc: (yol) => void dosya.sonDosyaAc(yol),
+    farkliKaydet: () => void farkliKaydet(),
+    kmlIceAktar: () => void kml.iceAktar(),
+    kmlDisaAktar: () => void kml.disaAktar(),
+    altlikEkle: () => void altlik.ekle(),
+    dxfYaz: () => void altligaYaz.yaz(),
+    kayitlariAc: () => ayarlariAc('kayitlar'),
+    kisayollar: () => setAcikPencere('kisayollar'),
+    komutAra: () => setAcikPencere('komut'),
+    dxfKilavuzu: () => setAcikPencere('dxfKilavuzu'),
+    ayarlar: () => ayarlariAc(),
+    cikis: () => void pencere.kapat(),
+  };
+
+  function komutlar(): Komut[] {
+    const { ust: t, komut: k, ayarlar: a, sagTik, cizim } = m;
+    const ayar = (sekme: AyarSekmesi, bolum: string, ad: string, es?: string): Komut => ({ ad, yer: k.ayarda(bolum), yap: () => ayarlariAc(sekme), ...(es && { es }) });
+    const cizimKomutu = (md: 'paratoner' | 'yapi' | 'parsel' | 'olcum' | 'streetview', es?: string): Komut => ({ ad: cizim[md], yer: k.panelde, yap: () => void modSec(md), ...(es && { es }) });
+    return [
+      { ad: t.yeniProje, es: k.es.yeni, yer: 'Ctrl+N', yap: program.yeni },
+      { ad: t.ac, es: k.es.ac, yer: 'Ctrl+O', yap: program.ac },
+      { ad: t.kaydet, es: k.es.kaydet, yer: 'Ctrl+S', yap: () => void kaydet() },
+      { ad: t.farkliKaydet, es: k.es.kaydet, yer: 'Ctrl+Shift+S', yap: program.farkliKaydet },
+      { ad: t.rapor, es: k.es.rapor, yer: 'Ctrl+E', yap: () => setAcikPencere('rapor') },
+      { ad: t.ayrintiliHesap, es: k.es.hesap, yer: k.cubukta, yap: () => setAcikPencere('hesap') },
+      cizimKomutu('yapi'),
+      cizimKomutu('paratoner'),
+      cizimKomutu('parsel'),
+      cizimKomutu('olcum', k.es.olcum),
+      cizimKomutu('streetview'),
+      { ad: t.geriAl, yer: 'Ctrl+Z', yap: geriAl },
+      { ad: t.yinele, yer: 'Ctrl+Y', yap: yinele },
+      { ad: m.kml.iceAktar, es: k.es.kml, yer: k.menude, yap: program.kmlIceAktar },
+      { ad: m.kml.disaAktar, es: k.es.kml, yer: k.menude, yap: program.kmlDisaAktar },
+      { ad: m.altlik.menu, es: k.es.dxf, yer: k.menude, yap: program.altlikEkle },
+      { ad: m.dxf.menu, es: k.es.dxf, yer: k.menude, yap: program.dxfYaz },
+      { ad: sagTik.projeyeOdakla, es: k.es.odakla, yer: k.haritada, yap: () => haritaRef.current?.projeyeOdakla() },
+      { ad: sagTik.turkiye, yer: k.haritada, yap: () => haritaRef.current?.turkiye() },
+      { ad: t.tamEkran, yer: 'F11', yap: () => void pencere.tamEkranGecis() },
+      { ad: t.kisayollar, es: k.es.kisayollar, yer: 'F1', yap: program.kisayollar },
+      { ad: t.dxfKilavuzu, es: k.es.dxf, yer: k.menude, yap: program.dxfKilavuzu },
+      ayar('gorunum', a.sekmeGorunum, a.tema, k.es.tema),
+      ayar('gorunum', a.sekmeGorunum, a.boyut, k.es.boyut),
+      ayar('gorunum', a.sekmeGorunum, a.pencere, k.es.pencere),
+      ayar('gorunum', a.sekmeGorunum, a.dil, k.es.dil),
+      ayar('proje', a.sekmeProje, a.nk, k.es.nk),
+      ayar('proje', a.sekmeProje, a.deltaTBaslik, k.es.deltaT),
+      ayar('proje', a.sekmeProje, a.cihaz),
+      ayar('proje', a.sekmeProje, a.cemberler),
+      ayar('proje', a.sekmeProje, a.tesisAdresi),
+      ayar('profiller', a.sekmeProfiller, a.sekmeProfiller, k.es.profil),
+      ayar('rapor', a.sekmeRapor, a.firma, k.es.firma),
+      ayar('harita', a.sekmeHarita, a.sekmeHarita, k.es.harita),
+      ayar('kayitlar', a.sekmeKayitlar, a.kayitlar, k.es.kayit),
+      ayar('hakkinda', a.sekmeHakkinda, m.guncelleme.baslik, k.es.guncelleme),
+      ayar('hakkinda', a.sekmeHakkinda, a.sekmeHakkinda, k.es.hakkinda),
+    ];
+  }
+
+  const bos = proje.yapilar.length === 0 && proje.paratonerler.length === 0 && !altlik.ayar && mod === 'yok' && olcum === null && !streetView;
+
   return (
     <div className="uygulama">
-      <BaslikCubugu />
-      <SagTikMenu
-        geriAl={geriAl}
-        yinele={yinele}
-        geriAlinabilir={geriAlinabilir}
-        yinelenebilir={yinelenebilir}
-        projeyeOdakla={() => haritaRef.current?.projeyeOdakla()}
-        turkiye={() => haritaRef.current?.turkiye()}
-        kaydet={kaydet}
-        farkliKaydet={farkliKaydet}
-      />
-      <UstBar
-        dosya={dosya}
-        kml={kml}
-        dxfYaz={altligaYaz.yaz}
-        altlikEkle={altlik.ekle}
-        git={(lat, lng) => haritaRef.current?.git(lat, lng)}
-        merkez={() => haritaRef.current?.merkez() ?? null}
-        hesapTablosuAc={() => setAcikPencere('hesap')}
+      <BaslikCubugu
+        komutlar={program}
+        kaydet={() => void kaydet()}
+        hesapAc={() => setAcikPencere('hesap')}
         raporAc={() => setAcikPencere('rapor')}
-        ayarlarAc={ayarlariAc}
-        kisayollarAc={() => setAcikPencere('kisayollar')}
-        dxfKilavuzuAc={() => setAcikPencere('dxfKilavuzu')}
-        hakkindaAc={() => setAcikPencere('hakkinda')}
+        sistemCubugu={pencereAyari.ayar?.sistemCubugu ?? false}
       />
+      <SagTikMenu projeyeOdakla={() => haritaRef.current?.projeyeOdakla()} turkiye={() => haritaRef.current?.turkiye()} />
 
       <div className="govde">
         <aside className="yan-panel">
@@ -263,7 +347,8 @@ export function Uygulama() {
             onParatonerTasi={(id, k) => guncelle(paratonerTasi(id, k))}
             onPoligonGuncelle={(id, poligon) => guncelle(poligonGuncelle(id, poligon))}
           />
-          <Lejant gorunum={gorunum} />
+          <HaritaAraclari git={(lat, lng) => haritaRef.current?.git(lat, lng)} merkez={() => haritaRef.current?.merkez() ?? null} />
+          {bos ? <BosEkran basla={ilkYapiyaBasla} ac={program.ac} /> : <Lejant gorunum={gorunum} />}
           {olcum !== null && <div className="olcut-sonuc">{m.cizim.toplamMesafe(m.bicim.sayi(olcum))}</div>}
           {poligonDuzenlenen && (
             <div className="olcut-sonuc">
@@ -276,7 +361,12 @@ export function Uygulama() {
           {streetView && <StreetViewPaneli konum={streetView} kapat={() => setStreetView(null)} ayarlariAc={() => ayarlariAc('harita')} />}
         </main>
       </div>
-      <DurumCubugu hesapTablosuAc={() => setAcikPencere('hesap')} ayarlariAc={() => ayarlariAc('proje')} />
+      <DurumCubugu
+        hesapTablosuAc={() => setAcikPencere('hesap')}
+        ayarlariAc={() => ayarlariAc('proje')}
+        hakkindaAc={() => ayarlariAc('hakkinda')}
+        guncelleme={guncelleme.asama}
+      />
 
       {(yeniParatonerKonumu || duzenlenenParatoner) && (
         <ParatonerFormu
@@ -326,8 +416,19 @@ export function Uygulama() {
 
       {acikPencere === 'hesap' && <HesapTablosu kapat={() => setAcikPencere(null)} />}
       {acikPencere === 'rapor' && <RaporSihirbazi kapat={() => setAcikPencere(null)} harita={haritaRef} />}
-      {acikPencere === 'ayarlar' && <AyarlarPenceresi kapat={() => setAcikPencere(null)} ilkSekme={ayarSekmesi} kurtarmaAc={dosya.kurtarmaAc} />}
-      {acikPencere === 'hakkinda' && <HakkindaPenceresi kapat={() => setAcikPencere(null)} />}
+      {acikPencere === 'ayarlar' && (
+        <AyarlarPenceresi
+          kapat={() => setAcikPencere(null)}
+          sekme={ayarSekmesi}
+          sekmeSec={setAyarSekmesi}
+          pencere={pencereAyari}
+          guncelleme={guncelleme}
+          kurtarmaAc={dosya.kurtarmaAc}
+          dxfKilavuzuAc={program.dxfKilavuzu}
+          kisayollarAc={program.kisayollar}
+        />
+      )}
+      {acikPencere === 'komut' && <KomutArama komutlar={komutlar()} kapat={() => setAcikPencere(null)} />}
       {acikPencere === 'kisayollar' && <KisayollarPenceresi kapat={() => setAcikPencere(null)} />}
       {acikPencere === 'dxfKilavuzu' && <DxfKilavuzuPenceresi kapat={() => setAcikPencere(null)} />}
       {kml.onizleme && (
@@ -339,7 +440,7 @@ export function Uygulama() {
         />
       )}
       {acilisNotu && <AcilisPenceresi not={acilisNotu} />}
-      {ayarlar.kosullarKabul !== KOSUL_SURUMU && <KosullarPenceresi kabulEt={() => ayarGuncelle({ kosullarKabul: KOSUL_SURUMU })} />}
+      {!kosullarKabul && <KosullarPenceresi kabulEt={() => ayarGuncelle({ kosullarKabul: KOSUL_SURUMU })} />}
     </div>
   );
 }
