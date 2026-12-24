@@ -220,6 +220,9 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
     harita.on('mousemove', (e) => imlecBildir({ lat: e.latlng.lat, lng: e.latlng.lng }));
     harita.on('mouseout', () => imlecBildir(null));
     harita.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>');
+    // Program açılırken geri yüklenen projede harita doğrudan sahayı gösterir; proje boşsa Türkiye.
+    const sinir = projeSiniri(guncel.current.proje);
+    if (sinir.isValid()) harita.fitBounds(sinir, { padding: [40, 40], animate: false });
     haritaRef.current = harita;
     katman.current = {
       parsel: L.layerGroup().addTo(harita),

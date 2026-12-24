@@ -56,7 +56,7 @@ function CSecimi({ ad, deger, degisti }: { ad: Exclude<CAdi, 'C2'>; deger: numbe
         )}
         {cSecenekleri(m)[ad].map((s) => (
           <option key={s.deger} value={s.deger}>
-            {m.bicim.sayi(s.deger, s.deger % 1 === 0 ? 0 : 2)} — {s.etiket}
+            {m.bicim.sayi(s.deger, s.deger % 1 === 0 ? 0 : 2)}: {s.etiket}
           </option>
         ))}
       </select>

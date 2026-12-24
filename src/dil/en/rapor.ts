@@ -20,7 +20,7 @@ export const raporEn: Metinler['rapor'] = {
   sayfa: 'Page',
   revizyon: 'Revision',
   icindekiler: 'Contents',
-  belgeAciklamasi: 'Produced with the Paratoner Risk Analizi application — github.com/bugragungoz',
+  belgeAciklamasi: 'Produced with the Paratoner Risk Analizi application (github.com/bugragungoz)',
   ustBilgiRaporNo: (no) => `Report no. ${no}`,
   belgeBilgileri: 'Document information',
   raporNo: 'Report number',

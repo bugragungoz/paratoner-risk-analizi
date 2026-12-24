@@ -38,7 +38,7 @@ export const hesapEn: Metinler['hesap'] = {
   uyariYuksekYapi:
     'The structure is taller than 60 m: the provisions of NF C 17-102 for tall structures (protection against side flashes) must be assessed separately.',
   nedenKotEksik: 'Elevation data missing (elevation level or structure not found)',
-  nedenYapiYuksek: 'The structure is as tall as or taller than the air terminal — it cannot be protected',
+  nedenYapiYuksek: 'The structure is as tall as or taller than the air terminal, so it cannot be protected',
   nedenPoligon: 'Invalid structure polygon.',
   deltaTYok: 'ΔT (ESE efficiency) not selected.',
   deltaTYokParatoner: (adlar) => `ΔT (ESE efficiency) not selected: ${adlar}.`,

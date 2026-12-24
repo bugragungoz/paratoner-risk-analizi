@@ -45,6 +45,6 @@ export const sabitEn: Metinler['sabit'] = {
     su_deposu: 'Elevated; continuity of service and environmental consequences low',
     tank: 'Metal structure; risk of flammable contents; unoccupied',
     jenerator_odasi: 'Metal structure; fuel contents; unoccupied',
-    diger: 'Default values — to be reviewed',
+    diger: 'Default values, to be reviewed',
   },
 };

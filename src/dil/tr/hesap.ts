@@ -27,7 +27,7 @@ export const hesapTr = {
   rp: {
     GECERSIZ_H: 'Geçersiz h değeri.',
     DELTA_T_TANIMSIZ: 'ΔT seçilmemiş ya da tabloda yok (geçerli değerler: 15, 30, 45, 60 µs).',
-    H_2_ALTI: 'NFC 17-102 standardı gereği h mesafesi 2 metreden az olamaz.',
+    H_2_ALTI: 'NF C 17-102 standardı gereği h mesafesi 2 metreden az olamaz.',
     H_60_USTU:
       'Bu yükseklik için uygulama tarafından standart tabanlı Rp değeri üretilememektedir. 60 m üzerindeki yükseklikler için özel mühendislik değerlendirmesi gereklidir.',
   },
@@ -36,7 +36,7 @@ export const hesapTr = {
   uyariYuksekYapi:
     "Yapı yüksekliği 60 m'yi aşıyor: NF C 17-102'nin yüksek yapılara ilişkin ek hükümleri (yan darbelere karşı koruma) ayrıca değerlendirilmelidir.",
   nedenKotEksik: 'Kot verisi eksik (kot seviyesi veya yapı tanımı bulunamadı)',
-  nedenYapiYuksek: 'Yapı, paratonerden daha yüksekte veya aynı boyda — korunamaz',
+  nedenYapiYuksek: 'Yapı, paratonerden daha yüksekte veya aynı boyda, korunamaz',
   nedenPoligon: 'Yapı poligonu geçersiz.',
   deltaTYok: 'ΔT (paratoner yayılım süresi) seçilmemiş.',
   deltaTYokParatoner: (adlar: string) => `ΔT (paratoner yayılım süresi) seçilmemiş: ${adlar}.`,

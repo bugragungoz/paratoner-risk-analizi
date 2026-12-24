@@ -33,7 +33,7 @@ function Katsayi({ ad, deger, degisti }: { ad: TekliC; deger: number | null; deg
         <option value="">{m.cProfil.yapidaSecilir}</option>
         {cSecenekleri(m)[ad].map((s) => (
           <option key={s.deger} value={s.deger}>
-            {cMetni(m, s.deger)} — {s.etiket}
+            {cMetni(m, s.deger)}: {s.etiket}
           </option>
         ))}
       </select>

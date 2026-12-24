@@ -236,7 +236,7 @@ export function HesapTablosu({ kapat }: { kapat: () => void }) {
                             </>
                           ) : (
                             <td colSpan={8} className="hesap-gecersiz">
-                              {s.gercekH !== undefined ? `h = ${sayi(s.gercekH)} m — ` : ''}
+                              {s.gercekH !== undefined ? `h = ${sayi(s.gercekH)} m: ` : ''}
                               {s.neden}
                             </td>
                           )}

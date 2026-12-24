@@ -45,6 +45,13 @@ const V5_SATIR = { YETERLI: 'KORUMA YETERLİ', KISMI: 'KISMİ KORUMA', YETERSIZ:
 const v5Nihai = (y) =>
   y.nihai.kod === 'KISMI' ? `DİKKAT: KISMİ KORUMA (%${Math.floor(y.kapsama.kapsamaOrani * 1000) / 10}) - AÇIKTA ALAN VAR` : V5_NIHAI[y.nihai.kod];
 
+// v5 standardın adını "NFC 17-102" yazıyor ve gerekçede uzun tire kullanıyordu; çekirdek düzeltilmiş metni verir.
+const V5_NEDEN = {
+  'NF C 17-102 standardı gereği h mesafesi 2 metreden az olamaz.': 'NFC 17-102 standardı gereği h mesafesi 2 metreden az olamaz.',
+  'Yapı, paratonerden daha yüksekte veya aynı boyda, korunamaz': 'Yapı, paratonerden daha yüksekte veya aynı boyda — korunamaz',
+};
+const v5Neden = (n) => V5_NEDEN[n] ?? n;
+
 function karsilastir(proje) {
   const eski = referansTablo(proje);
   const yeni = projeyiHesapla(proje, KURE_MODELI);
@@ -76,7 +83,7 @@ function karsilastir(proje) {
       if (es.paratonerId !== ys.paratonerId) return not(yer, 'satır sırası farklı');
       if (es.gecerliMi !== ys.gecerli) return not(yer, `geçerlilik ${es.gecerliMi} ≠ ${ys.gecerli}`);
       if (!es.gecerliMi) {
-        if (es.neden !== ys.neden) not(yer, `neden "${es.neden}" ≠ "${ys.neden}"`);
+        if (es.neden !== v5Neden(ys.neden)) not(yer, `neden "${es.neden}" ≠ "${ys.neden}"`);
         return;
       }
       // M13: h yalnızca kayan nokta gürültüsü kadar farklıysa Rp/marj en fazla 0,1 m oynayabilir.

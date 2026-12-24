@@ -1,11 +1,11 @@
 // Arayüz metinleri (paneller, pencereler, menüler). Her bölüm bir bileşene ya da bileşen grubuna karşılık gelir.
 
 const C_BASLIKLARI = {
-  C1: 'C1 — Çevre',
-  C2: 'C2 — Yapı ve çatı malzemesi',
-  C3: 'C3 — İçerik',
-  C4: 'C4 — Kullanım (doluluk)',
-  C5: 'C5 — Yıldırımın sonuçları',
+  C1: 'C1: Çevre',
+  C2: 'C2: Yapı ve çatı malzemesi',
+  C3: 'C3: İçerik',
+  C4: 'C4: Kullanım (doluluk)',
+  C5: 'C5: Yıldırımın sonuçları',
 };
 
 export const arayuzTr = {
@@ -33,7 +33,7 @@ export const arayuzTr = {
     yeniProjeAdi: 'Yeni Proje',
     projeYukleniyor: 'Proje yükleniyor…',
     uygulamaAdi: 'Paratoner Risk Analizi',
-    pencereBasligi: (proje: string, kaydedilmemis: boolean) => `${kaydedilmemis ? '• ' : ''}${proje} — Paratoner Risk Analizi`,
+    pencereBasligi: (proje: string, kaydedilmemis: boolean) => `${kaydedilmemis ? '• ' : ''}${proje} - Paratoner Risk Analizi`,
     pngJpeg: (ne: string) => `${ne} için PNG veya JPEG dosyası seçin.`,
     kapatEsc: 'Kapat (Esc)',
     tamam: 'Tamam',
@@ -144,10 +144,10 @@ export const arayuzTr = {
   parametre: {
     baslik: 'Proje parametreleri',
     tumAyarlar: 'Tüm ayarlar',
-    nk: 'Nk — Yıldırımlı gün sayısı',
+    nk: 'Nk: Yıldırımlı gün sayısı',
     mgm: 'MGM il/ilçe istatistiklerinde oraj gün sayısı →',
     varsayilanDeltaT: 'Varsayılan ΔT (paratoner bazlı mod)',
-    deltaT: 'ΔT — Paratoner yayılım süresi',
+    deltaT: 'ΔT: Paratoner yayılım süresi',
     onaysiz: (dT: string) => `Eski sürümden aktarılan ΔT (${dT} µs) onaylanmadı; hesap yapılmıyor. Paratonerinizin belgesindeki ΔT değerini seçin.`,
     paratonerBazliNot: "Her paratoner kendi ΔT değerini kullanır; girilmemişse bu değer geçerlidir. Mod Ayarlar'dan değiştirilir.",
     projeBazliNot: "Kullandığınız paratonerin belgesindeki ΔT değerini seçin. Paratoner bazında farklı ΔT için Ayarlar'dan modu değiştirin.",
@@ -155,12 +155,12 @@ export const arayuzTr = {
   gorunum: {
     baslik: 'Harita görünümü',
     kapsama: 'Yapı kapsamasını göster (yeşil/kırmızı)',
-    cemberH: 'Referans çemberleri — h',
-    cemberSeviye: 'Referans çemberleri — seviye',
+    cemberH: 'Referans çemberleri: h',
+    cemberSeviye: 'Referans çemberleri: seviye',
     seviye: (sv: string) => `Seviye ${sv}`,
     izolasyon: 'Seçili yapı izolasyonu',
     izolasyonAnahtar: 'Yalnızca seçili yapıyı incele',
-    yapiSecin: '— Haritadan yapı seçin —',
+    yapiSecin: 'Haritadan yapı seçin',
     not: 'Çemberler ve görünürlük yalnızca görseldir; hesap sonuçlarını değiştirmez.',
   },
   cizim: {
@@ -274,7 +274,7 @@ export const arayuzTr = {
     kilavuzNotu: (tarih: string) => `Kılavuz ${tarih}'te Google ve Esri belgelerine göre hazırlandı; konsol menü adları zamanla değişebilir.`,
   },
   yapiFormu: {
-    standartDisi: (deger: string) => `${deger} — standart dışı, yeniden seçin`,
+    standartDisi: (deger: string) => `${deger}: standart dışı, yeniden seçin`,
     baslikDuzenle: 'Yapıyı düzenle',
     baslikYeni: 'Yeni yapı',
     isimOrnek: 'Örn. Tesis 1',
@@ -315,9 +315,9 @@ export const arayuzTr = {
     yapida: 'Bir yapının üzerinde',
     kotSeviyesi: 'Kot seviyesi',
     yapi: 'Yapı',
-    mast: (yapida: boolean) => `Mast yüksekliği (m) — ${yapida ? 'yapının çatısından itibaren' : 'kot seviyesinden itibaren'}`,
+    mast: (yapida: boolean) => `Mast yüksekliği (m), ${yapida ? 'yapının çatısından itibaren' : 'kot seviyesinden itibaren'}`,
     ucKotu: (kot: string) => `Paratoner ucunun kotu: ${kot} m`,
-    deltaT: 'ΔT — bu paratonerin yayılım süresi',
+    deltaT: 'ΔT: bu paratonerin yayılım süresi',
     deltaTVarsayilan: (dT: number) => `Seçilmezse projenin varsayılanı (${dT} µs) kullanılır.`,
     deltaTYok: 'Seçilmezse hesap yapılamaz (projede varsayılan ΔT yok).',
     cihaz: 'Cihaz (marka / model, rapor için)',
@@ -438,7 +438,7 @@ export const arayuzTr = {
     yedek: 'Yedek',
     kayitNotu:
       'Açılan kayıt "kaydedilmemiş" sayılır; Kaydet ile kendi klasörünüze yeni bir .ptproj dosyası olarak kaydedin. Her proje için 10 dakikada bir yedek alınır, en yeni 5 yedek saklanır.',
-    nk: 'Nk — Yıldırımlı gün sayısı (Td)',
+    nk: 'Nk: Yıldırımlı gün sayısı (Td)',
     mgm: 'MGM il/ilçe istatistiklerinden oraj gün sayısına bakın →',
     deltaTBaslik: 'ΔT (paratoner yayılım süresi)',
     projeBazli: 'Proje bazlı',
@@ -579,7 +579,7 @@ export const arayuzTr = {
   acilis: {
     deltaTBaslik: 'ΔT onayı gerekiyor',
     baslik: 'Proje hakkında',
-    deltaTEtiket: 'Paratoner yayılım süresi (ΔT) — eski kayıtta görünen değer:',
+    deltaTEtiket: 'Paratoner yayılım süresi (ΔT), eski kayıtta görünen değer:',
     deltaTNotu: 'Kullandığınız paratonerin belgesindeki (test raporu / katalog) ΔT değerini seçin. Değer, projenin bütün paratonerlerinde kullanılır.',
     sonra: 'Sonra',
     onayla: "ΔT'yi onayla",
