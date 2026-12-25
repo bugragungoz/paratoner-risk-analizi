@@ -230,12 +230,15 @@ button.baglanti-buton:hover { background: none; text-decoration-color: var(--acc
 .kot-listesi li.duzenleme-satiri input { flex: 1 1 70px; min-width: 0; }
 .kot-yukseklik { min-width: 40px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kot-isim, .oge-isim { flex: 1; min-width: 0; }
-/* Ad kısalır (…); rozetler ve ayrıntı hiçbir zaman adın ya da birbirinin üstüne binmez. */
+/* Ad kısalır (…); rozetler ve ayrıntı hiçbir zaman adın ya da birbirinin üstüne binmez. Dar panelde
+   paratonerin ayrıntısı da kısalır: kısa ad (P2) okunur kalsın, ayrıntının tamamı ipucundadır. */
 .oge-isim { display: flex; align-items: center; overflow: hidden; }
 .oge-ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oge-isim > :not(.oge-ad) { flex-shrink: 0; }
 .kot-aciklama, .oge-detay { font-size: 11.5px; color: var(--muted); }
-.oge-detay { flex-shrink: 0; white-space: nowrap; }
+.oge-listesi li { gap: 3px; }
+.oge-isim:has(+ .oge-detay) { flex: 1 0 26px; }
+.oge-detay { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oge-detay .pasif-etiket { margin-left: 0; }
 .oge-listesi li.pasif-oge .oge-isim { color: var(--muted); }
 .durum-nokta { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
@@ -423,6 +426,8 @@ button.bildirim-eylem { min-height: 24px; margin-left: 8px; border-color: transp
 .bildirim { min-height: 40px; }
 .bildirim-kap { pointer-events: none; }
 .bildirim-kap > * { pointer-events: auto; }
+/* Pencere açıkken bildirim üstte durur: altta pencerenin İptal ve Kaydet düğmelerini örter. */
+body:has([role="dialog"], [role="alertdialog"]) .bildirim-kap { top: 12px; bottom: auto; }
 
 /* Açılış bildirimi ve ΔT onayı */
 .acilis-uyarilari { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }

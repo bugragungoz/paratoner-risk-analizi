@@ -18,7 +18,9 @@ function zorlayiciProje(tohum) {
   const p = rastgeleProje(tohum);
   const r = rastgeleUretec(tohum + 5000);
   const sec = (d) => d[Math.floor(r() * d.length)];
-  const belki = (olasilik, islem) => r() < olasilik && islem();
+  const belki = (olasilik, islem) => {
+    if (r() < olasilik) islem();
+  };
   belki(0.2, () => (p.Nk = sec([null, 0, 0.1, 400])));
   belki(0.2, () => (p.deltaT = sec([null, 15, 25, 50, 61])));
   belki(0.3, () => (p.deltaT_modu = 'paratoner'));
@@ -67,8 +69,10 @@ function csvOku(s, ayrac) {
       else tirnak = false;
     } else if (s[i] === '"') tirnak = true;
     else if (s[i] === ayrac) satir.push('');
-    else if (s[i] === '\r' && s[i + 1] === '\n') (satirlar.push(['']), i++);
-    else satir[satir.length - 1] += s[i];
+    else if (s[i] === '\r' && s[i + 1] === '\n') {
+      satirlar.push(['']);
+      i++;
+    } else satir[satir.length - 1] += s[i];
   }
   return satirlar;
 }

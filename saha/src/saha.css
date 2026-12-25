@@ -178,7 +178,7 @@ button.satir-eylem:disabled { background: transparent; color: var(--accent-ink);
 .ayar-bolumu h2 { margin: 0 0 var(--space-3); font-size: 15px; font-weight: 600; }
 .ayar-bolumu .ipucu { margin-top: var(--space-2); }
 .secenekler { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.secenekler button { flex: 1 1 0; min-width: 0; }
+.secenekler button { flex: 1 1 auto; }
 .anahtar-satir { display: flex; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-4); }
 .anahtar-satir .ui-switch-root { margin-top: 2px; }
 .anahtar-metin { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
