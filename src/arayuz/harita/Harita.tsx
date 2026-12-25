@@ -698,5 +698,10 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
   }, [props.poligonDuzenlenenYapiId, proje.yapilar]);
 
   const cizimde = props.mod !== 'yok';
-  return <div ref={kapRef} className={`harita-kap ${cizimde ? 'mod-cizim' : ''}`} />;
+  // Leaflet kendi sınıflarını harita öğesine yazar; değişen sınıf bu yüzden üst öğededir.
+  return (
+    <div className={`harita-kap ${cizimde ? 'mod-cizim' : ''}`}>
+      <div ref={kapRef} />
+    </div>
+  );
 });

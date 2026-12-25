@@ -34,7 +34,7 @@ raporlar kullanıcıya aittir; lisans onları kapsamaz.
 
 Lisansın 7. maddesinin (b), (c) ve (e) bentleri uyarınca:
 
-1. **Yazar bildirimi.** Programın "Hakkında" penceresindeki ve kaynak dosyalarındaki
+1. **Yazar bildirimi.** Programın "Hakkında" bölümündeki ve kaynak dosyalarındaki
    "Copyright (C) 2026 Buğra Güngöz" bildirimi ile özgün projeye yapılan atıf, değiştirilmiş
    sürümlerde ve bunların gösterdiği yasal bildirimlerde korunur.
 2. **Kaynağın doğru gösterilmesi.** Değiştirilmiş sürümler, özgün programdan farklı olduklarını
@@ -68,7 +68,7 @@ lisansın bütün koşullarına tabidir.
 4. **Standart ve mevzuat.** Program NF C 17-102 standardının metnini içermez ve standardın yerine
    geçmez; standart yayıncısından temin edilmelidir. Bir projede hangi standardın, baskının ve
    yöntemin geçerli olduğunu belirlemek kullanıcının sorumluluğundadır. Programın kullandığı yöntem
-   ve sınırları README dosyasında açıklanmıştır.
+   ve sınırları [docs/KILAVUZ.md](docs/KILAVUZ.md) dosyasında açıklanmıştır.
 5. **Destek yükümlülüğü yoktur.** Yazar; hata düzeltme, güncelleme, destek ya da programı
    sürdürme yükümlülüğü altında değildir.
 6. **Kabul.** Programı kullanmanız bu koşulları kabul ettiğiniz anlamına gelir. Kabul etmiyorsanız
@@ -101,7 +101,7 @@ The program is the original work of its author and is licensed under the GNU Gen
 version 3 or (at your option) any later version; see [LICENSE](LICENSE), which is the binding text.
 
 **Additional terms under GNU GPL version 3, section 7 (b), (c) and (e):** (1) the author attribution
-and the "Copyright (C) 2026 Buğra Güngöz" notices shown in the "Hakkında" (About) window and in the
+and the "Copyright (C) 2026 Buğra Güngöz" notices shown in the "Hakkında" (About) section and in the
 source files must be preserved in modified versions and in the legal notices they display;
 (2) modified versions must be marked in reasonable ways as different from the original and must not
 be presented as the original or as published by its author; (3) no rights are granted under

@@ -109,8 +109,9 @@ pub fn ac<R: Runtime>(app: &AppHandle<R>) {
             if let Ok(Some(m)) = w.primary_monitor() {
                 let (g, h) = olagan_boyut((m.size().width, m.size().height), m.scale_factor());
                 let _ = w.set_size(PhysicalSize::new(g, h));
+                let orta = |bas: i32, ekran: u32, pencere: u32| bas + (ekran.saturating_sub(pencere) / 2) as i32;
+                let _ = w.set_position(PhysicalPosition::new(orta(m.position().x, m.size().width, g), orta(m.position().y, m.size().height, h)));
             }
-            let _ = w.center();
         }
     }
     if p.doldur || p.kapli {

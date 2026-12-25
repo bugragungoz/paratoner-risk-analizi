@@ -32,6 +32,6 @@ body:
     id: surum
     attributes:
       label: Sürüm
-      description: Yardım > Hakkında penceresinde yazar
+      description: Durum çubuğunun sağında ve Ayarlar > Hakkında bölümünde yazar
     validations:
       required: true

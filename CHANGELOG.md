@@ -3,17 +3,38 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir; sürümler
 [anlamsal sürümleme](https://semver.org/lang/tr/) kullanır.
 
-## Yayımlanmadı
+## [Yayımlanmadı]
+
+Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve sonuçlar değişmedi.
+
+### Eklendi
+
+- **Program içinden güncelleme:** açılışta yeni sürüm sorulur, durum çubuğunda yazar. Ayarlar ›
+  Hakkında bölümünden indirilir ve kurulur; inen dosyanın özeti denetlenir. Sorgu kapatılabilir.
+- **Temalar:** 33 renk teması ve Windows'un açık/koyu ayarını izleme (Ayarlar › Görünüm).
+- **Arayüz boyutu:** yüzde 90-150; Ctrl +, Ctrl - ve Ctrl 0.
+- **Komut arama:** Ctrl+K her komutu ve ayarı adıyla ya da eş anlamlısıyla bulur.
+- **Boş projede başlangıç kartı:** ilk yapıyı çizdirir ya da proje dosyası açar.
+- **Pencere ayarları:** Windows'un başlık çubuğunu kullanma ve açılışta ekranı kaplama.
 
 ### Değişti
 
+- **Başlık çubuğu** ile araç çubuğu birleşti. Dosya ve yardım komutları program adına tıklayınca açılan
+  menüde; konum arama ve harita seçimi haritanın üstünde.
+- **Ayarlar** tek pencerede yedi bölüm; Hakkında da orada. Değişiklikler hemen uygulanır.
+- **Pencere:** program ekranı kaplayarak açılır. F11 tam ekrandan pencerenin önceki haline döner; Esc
+  artık tam ekrandan çıkarmaz.
+- **Silme** onay sormaz; bildirimdeki "Geri al" ya da Ctrl+Z geri getirir.
+- **Formlar:** uzun formda Kaydet ve İptal hep görünür.
 - **Açılış:** son proje geri yüklenince harita doğrudan sahayı gösterir; önceden Türkiye geneline
   açılıyordu.
 - **Metinler:** arayüz ve rapordaki uzun tireler sadeleştirildi.
-- **README:** adım adım kurulum, geliştirme ve gizlilik bölümleri; örnek tesisle yeni ekran görüntüleri.
+- **Belgeler:** README kısaldı; yöntem, sınırlar ve AutoCAD adımları docs/KILAVUZ.md dosyasında.
 
 ### Düzeltildi
 
+- Çizim moduna geçince harita bazı stillerini kaybediyordu (kaynak yazısı büyüyordu).
+- Komut satırından göreli yolla verilen proje dosyası açılmıyordu.
 - h < 2 m uyarısında standardın adı "NFC 17-102" yazıyordu; "NF C 17-102" oldu.
 
 ### Güvenlik
@@ -21,7 +42,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir; s
 - Geliştirme aracı Vite, geliştirme sunucusundaki açık (GHSA-p4f5-76q4-ffq7) nedeniyle 8.4.6'ya
   yükseltildi. Kurulan program bu sunucuyu içermez.
 
-## 1.11.0 (2026-11-24)
+## [1.11.0] - 2026-11-24
 
 AutoCAD ile çalışma: çizim DXF altlık olarak alınır, paratonerler aynı DXF ile geri verilir.
 
@@ -56,7 +77,7 @@ AutoCAD ile çalışma: çizim DXF altlık olarak alınır, paratonerler aynı D
 - **DXF dışa aktarma (TUREF / TM ya da yerel koordinatlı bütün proje):** yerini paratonerleri altlık
   DXF'ine yazma aldı. Projede saklanan yerel DXF başlangıç noktası artık okunmaz.
 
-## 1.10.0 (2026-11-24)
+## [1.10.0] - 2026-11-24
 
 Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
 
@@ -137,7 +158,7 @@ Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
   köşesi dairenin birkaç santim içinde kalan bir yapı "kısmi koruma (%99,9)" görünebiliyordu;
   hesap tablosunda aynı yapının paratoner satırı ise "yeterli" diyordu.
 
-## 1.9.1 (2026-11-15)
+## [1.9.1] - 2026-11-15
 
 ### Düzeltildi
 
@@ -146,7 +167,7 @@ Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
   paratoner katmanı baştan çiziliyordu; 12 yapılı bir projede tuş başına yaklaşık 0,9 saniye
   sürüyordu.
 
-## 1.9.0 (2026-11-15)
+## [1.9.0] - 2026-11-15
 
 İlk açık sürüm.
 
