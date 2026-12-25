@@ -236,9 +236,11 @@ export function raporBelgesi(icerik: RaporIcerigi, gorseller: RaporGorselleri): 
   const ustBilgi = new Header({
     children: [new Paragraph({ alignment: AlignmentType.RIGHT, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: KENAR, space: 4 } }, children: [run(r.ustBilgi, { boyut: P_KUCUK, renk: GRI })] })],
   });
+  // Yazı boyu stilden gelir: LibreOffice sayfa numarası alanlarında yalnızca paragraf stiline bakar.
   const altBilgi = new Footer({
     children: [
       new Paragraph({
+        style: 'AltBilgi',
         alignment: AlignmentType.CENTER,
         children: [new TextRun({ font: FONT, size: P_KUCUK, color: GRI, children: [`${r.etiketler.sayfa} `, PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES] })],
       }),
@@ -254,6 +256,7 @@ export function raporBelgesi(icerik: RaporIcerigi, gorseller: RaporGorselleri): 
     styles: {
       default: { document: { run: { font: FONT, size: P_GOVDE, language: { value: r.etiketler.dil } } } },
       paragraphStyles: [
+        { id: 'AltBilgi', name: 'footer', basedOn: 'Normal', run: { font: FONT, size: P_KUCUK, color: GRI } },
         { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: P_BASLIK1, bold: true, color: LACIVERT } },
         { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: P_BASLIK2, bold: true, color: LACIVERT } },
       ],

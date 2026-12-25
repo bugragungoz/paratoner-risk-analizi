@@ -58,6 +58,7 @@ Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve
 - Bildirim, açık pencerenin İptal düğmesini örtebiliyordu; pencere açıkken üstte durur.
 - Parsel çizilmişse "Projeye odakla" ve rapordaki harita şekli yalnızca parseli gösteriyordu; parselin
   dışında kalan yapı ya da paratoner şekilden düşebiliyordu.
+- Word raporu LibreOffice'te açılınca altbilgideki sayfa numaraları yanındaki yazıdan büyüktü.
 - Dar yan panelde paratonerlerin kısa adları bile ("P2") kesiliyordu.
 - Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
 - Keşif: dar telefonda "Telefona göre" yazısı düğmesinden taşıyordu.
