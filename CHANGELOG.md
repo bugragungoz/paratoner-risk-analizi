@@ -56,6 +56,8 @@ Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve
 - Sayı kutuları, altlık adımları, çember yükseklikleri ve durum çubuğundaki Nk, arayüz dilinin
   ondalık ayracını kullanır (Türkçe virgül, İngilizce nokta).
 - Bildirim, açık pencerenin İptal düğmesini örtebiliyordu; pencere açıkken üstte durur.
+- Parsel çizilmişse "Projeye odakla" ve rapordaki harita şekli yalnızca parseli gösteriyordu; parselin
+  dışında kalan yapı ya da paratoner şekilden düşebiliyordu.
 - Dar yan panelde paratonerlerin kısa adları bile ("P2") kesiliyordu.
 - Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
 - Keşif: dar telefonda "Telefona göre" yazısı düğmesinden taşıyordu.

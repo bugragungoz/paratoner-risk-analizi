@@ -37,7 +37,7 @@ export interface HaritaApi {
   git: (lat: number, lng: number, zoom?: number) => void;
   turkiye: () => void;
   merkez: () => { lat: number; lng: number } | null;
-  /** Haritayı parsel sınırına ya da yapı/paratonerlere sığdırır ve karoların yüklenmesini bekler. */
+  /** Haritayı proje alanına (parsel, yapılar, paratonerler) sığdırır ve karoların yüklenmesini bekler. */
   projeyeOdakla: () => Promise<void>;
   /** Rapor şekli: ölçek, kuzey oku, lejant ve sağlayıcı atfı çizilmiş JPEG görüntü. */
   goruntuAl: () => Promise<{ url: string; atif: string } | null>;
@@ -117,14 +117,14 @@ const gorselYukle = (url: string) =>
 
 const htmlKacir = (m: string) => m.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Proje alanı: parsel sınırı, yoksa yapılar ve paratonerler. */
+/** Proje alanı: parsel, yapılar ve paratonerler. Parsel varken gizlenmiş öğeler alanı büyütmez. */
 function projeSiniri(p: Proje): L.LatLngBounds {
   const sinir = L.latLngBounds([]);
-  if (p.parsel_siniri && p.parsel_siniri.length >= 3) p.parsel_siniri.forEach((n) => sinir.extend(ll(n)));
-  else {
-    p.yapilar.forEach((y) => y.poligon.forEach((n) => sinir.extend(ll(n))));
-    p.paratonerler.forEach((pr) => sinir.extend([pr.lat, pr.lng]));
-  }
+  const parsel = p.parsel_siniri && p.parsel_siniri.length >= 3 ? p.parsel_siniri : null;
+  const girer = (o: { gorunur_mu?: boolean }) => !parsel || o.gorunur_mu !== false;
+  parsel?.forEach((n) => sinir.extend(ll(n)));
+  p.yapilar.filter(girer).forEach((y) => y.poligon.forEach((n) => sinir.extend(ll(n))));
+  p.paratonerler.filter(girer).forEach((pr) => sinir.extend([pr.lat, pr.lng]));
   return sinir;
 }
 
