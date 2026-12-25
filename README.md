@@ -8,7 +8,7 @@
 <p align="center"><b>Türkçe</b> | <a href="README.en.md">English</a></p>
 <p align="center"><a href="https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest"><b>İndir</b></a> · <a href="docs/KILAVUZ.md">Kullanım kılavuzu</a> · <a href="CHANGELOG.md">Değişiklikler</a></p>
 
-![Ana pencere: örnek tesiste 12 yapı, 4 paratoner ve h = 5 m referans çemberleri](docs/screenshot-main.png)
+![Ana ekran (1.11.0): bir kümes tesisinde 12 yapı, 4 paratoner ve koruma çemberleri](docs/gorseller/ana-ekran.jpg)
 
 Tesisi haritada çizersiniz; program NF C 17-102 esaslı risk analiziyle her yapının koruma seviyesini bulur
 ve paratonerlerin yapıyı tamamen koruyup korumadığını denetler. Windows'ta çalışır, hesap için internet
