@@ -4,7 +4,6 @@
 import { useMemo, useState } from 'react';
 import {
   aktarimOnerisi,
-  kotMetni,
   projeyeAktar,
   satirHatasi,
   uygunTurler,
@@ -34,6 +33,7 @@ export function KmlIceAktarPenceresi({ belge, dosyaAdi, kapat, eklendi }: Props)
   const { proje, guncelle } = useProje();
   const { bildir } = useEtkilesim();
   const m = useMetinler();
+  const kotMetni = m.bicim.kot;
   const [oneri, setOneri] = useState<AktarimOnerisi>(() => aktarimOnerisi(belge, proje, m));
 
   const satirGuncelle = (sira: number, degisiklik: Partial<AktarimSatiri>) =>

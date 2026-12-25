@@ -1,4 +1,4 @@
-import { useEffect, useState, type InputHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
 import { ondalikSayi } from '../../core';
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
@@ -7,21 +7,30 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'o
   /** Kabul edilen en küçük değer (dahil değil ise `asgariHaric`). */
   asgari?: number;
   asgariHaric?: boolean;
+  /** Kabul edilen en büyük değer (dahil). */
+  azami?: number;
 }
 
-/** Türkçe ondalık girişi ("3,5") kabul eden sayı kutusu; geçersiz girişi işaretler. */
-export function SayiGirdisi({ deger, degisti, asgari, asgariHaric, className = '', ...geri }: Props) {
+/**
+ * Türkçe ondalık girişi ("3,5") kabul eden sayı kutusu. Geçersiz ya da aralık dışı girişte kutu
+ * işaretlenir ve değer boş (null) bildirilir: kutuda "9x" yazarken önceki 9 kaydedilmesin.
+ */
+export function SayiGirdisi({ deger, degisti, asgari, asgariHaric, azami, className = '', ...geri }: Props) {
   const [metin, setMetin] = useState(deger === null || deger === undefined ? '' : String(deger).replace('.', ','));
 
+  /** Bu kutunun son bildirdiği değer: aynısı geri gelince yazılan metin değiştirilmez. */
+  const bildirilen = useRef<number | null>(deger ?? null);
+
   useEffect(() => {
-    const mevcut = ondalikSayi(metin);
-    if (mevcut !== (deger ?? null)) setMetin(deger === null || deger === undefined ? '' : String(deger).replace('.', ','));
-    // metin bilerek bağımlılık değil: yalnızca dışarıdan gelen değişiklikte eşitlenir
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const yeni = deger ?? null;
+    if (yeni === bildirilen.current) return;
+    bildirilen.current = yeni;
+    setMetin(yeni === null ? '' : String(yeni).replace('.', ','));
   }, [deger]);
 
+  const aralikta = (n: number) => (asgari === undefined || (asgariHaric ? n > asgari : n >= asgari)) && (azami === undefined || n <= azami);
   const sayi = ondalikSayi(metin);
-  const aralikDisi = sayi !== null && asgari !== undefined && (asgariHaric ? sayi <= asgari : sayi < asgari);
+  const aralikDisi = sayi !== null && !aralikta(sayi);
   const gecersiz = (metin.trim() !== '' && sayi === null) || aralikDisi;
 
   return (
@@ -34,9 +43,9 @@ export function SayiGirdisi({ deger, degisti, asgari, asgariHaric, className = '
       onChange={(e) => {
         setMetin(e.target.value);
         const n = ondalikSayi(e.target.value);
-        const disinda = n !== null && asgari !== undefined && (asgariHaric ? n <= asgari : n < asgari);
-        if (e.target.value.trim() === '') degisti(null);
-        else if (n !== null && !disinda) degisti(n);
+        const yeni = n !== null && aralikta(n) ? n : null;
+        bildirilen.current = yeni;
+        degisti(yeni);
       }}
     />
   );

@@ -440,7 +440,9 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
     };
     const poligonuBitir = () => {
       const { mod, onYapiPoligonu, onParselPoligonu } = guncel.current.props;
-      if (cizilen.current.length >= 3) (mod === 'yapi' ? onYapiPoligonu : onParselPoligonu)([...cizilen.current]);
+      // Eksik çizimde Enter bir şey yapmaz; konan köşeler silinmez.
+      if (cizilen.current.length < 3) return;
+      (mod === 'yapi' ? onYapiPoligonu : onParselPoligonu)([...cizilen.current]);
       cizimiTemizle();
     };
 
@@ -458,6 +460,9 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
         if (ilk && cizilen.current.length >= 3 && harita!.latLngToLayerPoint(e.latlng).distanceTo(harita!.latLngToLayerPoint(ll(ilk))) < 14) {
           return poligonuBitir();
         }
+        // Çift tık aynı köşeyi iki kez eklemesin (yinelenen köşe "poligon kendini kesiyor" sayılır).
+        const son = cizilen.current[cizilen.current.length - 1];
+        if (son && son.lat === nokta.lat && son.lng === nokta.lng) return;
         cizilen.current = [...cizilen.current, nokta];
         cizimiGoster(mod === 'parsel' ? RENK.cizimParsel : RENK.cizimYapi);
       }

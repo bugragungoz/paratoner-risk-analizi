@@ -73,7 +73,8 @@ export function YapiFormu({ poligon, duzenlenen, kapat, kaydet, poligonDuzenle }
   const [isim, setIsim] = useState(duzenlenen?.isim ?? '');
   // Yapının tipi = uygulanan profilin adı (eski projelerde yerleşik tip adı). Boş: profil yok.
   const [tip, setTip] = useState(() => tiptenProfilAdi(duzenlenen?.tip, m));
-  const [kotId, setKotId] = useState(duzenlenen?.kot_seviyesi_id ?? proje.kot_seviyeleri[0]?.id ?? '');
+  // Bağlı olduğu kot projede yoksa (eski dosya) listede görünen ilk kot seçili sayılır.
+  const [kotId, setKotId] = useState((proje.kot_seviyeleri.find((k) => k.id === duzenlenen?.kot_seviyesi_id) ?? proje.kot_seviyeleri[0])?.id ?? '');
   const [H, setH] = useState<number | null>(duzenlenen?.H_m ?? null);
   const [manuel, setManuel] = useState(!!duzenlenen?.manuelBoyut);
   const [L, setL] = useState<number | null>(duzenlenen?.L_m ?? null);

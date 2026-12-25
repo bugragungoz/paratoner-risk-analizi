@@ -36,6 +36,17 @@ Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve
 - Çizim moduna geçince harita bazı stillerini kaybediyordu (kaynak yazısı büyüyordu).
 - Komut satırından göreli yolla verilen proje dosyası açılmıyordu.
 - h < 2 m uyarısında standardın adı "NFC 17-102" yazıyordu; "NF C 17-102" oldu.
+- Sayı kutusuna geçersiz değer yazılınca (ör. "9x", "1.234,5") kutu kırmızı oluyor ama önceki sayı
+  kullanılıyor ve kaydedilebiliyordu. Artık değer boş sayılır, form kaydedilmez.
+- Paratonere elle aralık dışı enlem ya da boylam girilebiliyor, kaydedilen proje bir daha açılmıyordu.
+- Proje dosyası açılırken 500 karakterden uzun metinler ve 50'den sonraki revizyonlar kesiliyordu.
+- KML'de ya da çizimde art arda aynı köşe varsa yapı "kendini kesiyor" sayılıp hesaplanmıyordu.
+- Yapı ve parsel çiziminde üçten az köşeyle Enter'a basınca çizim siliniyordu.
+- Kot seviyesi ya da yapısı dosyada bulunmayan öğe, tek seçenek varken formdan düzeltilemiyordu.
+- İngilizce arayüzde KML açıklamaları ve içe aktarma önizlemesi ondalık virgülle yazılıyordu.
+- Yapıştırılan metindeki görünmez denetim karakterleri Word ve KML dosyasını bozuyordu. Word raporunda
+  çok satırlı not tek satıra iniyordu.
+- Paratoner silindikten sonra yeni paratonere kullanılan bir ad öneriliyordu.
 
 ### Güvenlik
 

@@ -102,11 +102,15 @@ function koordinatlar(e: Dugum | undefined): LatLng[] {
   return sonuc;
 }
 
-/** Kapalı halkanın son (ilkini tekrarlayan) noktasını atar. */
+/**
+ * Halkanın yinelenen noktalarını atar: kapanış noktası ve art arda aynı köşe. Şekil değişmez;
+ * art arda aynı köşe ise doğrulamada "poligon kendini kesiyor" sayılıp hesabı durduruyordu.
+ */
 function acikHalka(n: LatLng[]): LatLng[] {
-  const ilk = n[0];
-  const son = n[n.length - 1];
-  return n.length > 1 && ilk && son && ilk.lat === son.lat && ilk.lng === son.lng ? n.slice(0, -1) : n;
+  return n.filter((p, i) => {
+    const sonraki = n[(i + 1) % n.length]!;
+    return n.length < 2 || p.lat !== sonraki.lat || p.lng !== sonraki.lng;
+  });
 }
 
 function geometriler(e: Dugum): KmlGeometrisi[] {
