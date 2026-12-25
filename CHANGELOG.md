@@ -5,6 +5,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir; s
 
 ## [Yayımlanmadı]
 
+Keşif'in sonraki sürümüyle gelecek; indirilebilen Keşif 1.0.0'dır.
+
+### Düzeltildi
+
+- Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
+- Keşif: dar telefonda "Telefona göre" yazısı düğmesinden taşıyordu.
+
+## [1.12.0] - 2026-12-25
+
 Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve sonuçlar değişmedi.
 
 ### Eklendi
@@ -60,8 +69,6 @@ Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve
   dışında kalan yapı ya da paratoner şekilden düşebiliyordu.
 - Word raporu LibreOffice'te açılınca altbilgideki sayfa numaraları yanındaki yazıdan büyüktü.
 - Dar yan panelde paratonerlerin kısa adları bile ("P2") kesiliyordu.
-- Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
-- Keşif: dar telefonda "Telefona göre" yazısı düğmesinden taşıyordu.
 
 ### Güvenlik
 

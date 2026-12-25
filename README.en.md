@@ -1,14 +1,10 @@
-> [!WARNING]
-> This page describes a version that is not released yet. The new window and the in-app update have not been
-> tested on Windows. The latest download is 1.11.0; its calculation is the same, its interface is older.
-
 <p align="center"><img src="src-tauri/icons/icon.png" width="96" alt="Paratoner Risk Analizi logo"></p>
 <h1 align="center">Paratoner Risk Analizi</h1>
 <p align="center"><b>Calculates and reports lightning protection with ESE air terminals, on a map.</b></p>
 <p align="center"><a href="README.md">Türkçe</a> | <b>English</b></p>
 <p align="center"><a href="https://github.com/bugragungoz/paratoner-risk-analizi/releases/latest"><b>Download</b></a> · <a href="docs/MANUAL.md">User manual</a> · <a href="CHANGELOG.md">Changes (Turkish)</a></p>
 
-![Main window, Turkish interface: a sample site with 12 structures, 4 air terminals and reference circles for h = 5 m](docs/screenshot-main.png)
+![Main window (1.11.0, Turkish interface): a poultry farm with 12 structures, 4 air terminals and protection circles](docs/gorseller/ana-ekran.jpg)
 
 You draw the site on a map; the program finds the protection level of every structure with an NF C 17-102 based
 risk assessment and checks whether the air terminals cover the whole structure. It runs on Windows; the
