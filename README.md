@@ -1,7 +1,3 @@
-> [!WARNING]
-> Bu sayfa henüz yayımlanmamış sürümü anlatır. Yeni pencere ve program içinden güncelleme Windows'ta
-> denenmedi. İndirilebilen son sürüm 1.11.0'dır; hesabı aynıdır, arayüzü eskidir.
-
 <p align="center"><img src="src-tauri/icons/icon.png" width="96" alt="Paratoner Risk Analizi logosu"></p>
 <h1 align="center">Paratoner Risk Analizi</h1>
 <p align="center"><b>Aktif (ESE) paratonerli yıldırımdan korunma projesini harita üzerinde hesaplar ve raporlar.</b></p>

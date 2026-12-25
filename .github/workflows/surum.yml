@@ -1,0 +1,140 @@
+name: Sürüm
+
+# v<sürüm> etiketinde yayınlar; PR'da yalnızca paketi derler ve dener.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - package.json
+      - src-tauri/**
+      - .github/workflows/surum.yml
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    name: MSI derle ve Windows'ta dene
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Sürüm numaraları aynı mı
+        id: surum
+        run: |
+          $s = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if (-not (Select-String -Path src-tauri/Cargo.toml -SimpleMatch "version = `"$s`"" -Quiet)) { throw "Cargo.toml sürümü $s değil" }
+          if (-not (Select-String -Path CHANGELOG.md -SimpleMatch "## [$s]" -Quiet)) { throw "CHANGELOG'da $s yok" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$s") { throw "Etiket v$s değil" }
+          "surum=$s" >> $env:GITHUB_OUTPUT
+      - run: npm ci
+      - run: npm test
+      - run: npx tauri build -- --locked
+      - name: Paketi adlandır
+        env:
+          SURUM: ${{ steps.surum.outputs.surum }}
+        run: |
+          $m = @(Get-ChildItem src-tauri/target/release/bundle/msi/*.msi | Where-Object Name -like "*_${env:SURUM}_*")
+          if ($m.Count -ne 1) { throw "Beklenen tek MSI yok: $($m.Name)" }
+          New-Item -ItemType Directory paket | Out-Null
+          Copy-Item $m[0].FullName "paket/Paratoner-Risk-Analizi-$env:SURUM-x64.msi"
+      - name: Yayındaki sürümün üzerine kur ve aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ steps.surum.outputs.surum }}
+        run: |
+          function Kur($msi) {
+            $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', '/l*v', "$env:RUNNER_TEMP\kur.log" -Wait -PassThru
+            if ($p.ExitCode -notin 0, 3010) { Get-Content "$env:RUNNER_TEMP\kur.log" -Tail 60; throw "msiexec $($p.ExitCode)" }
+          }
+          function Kurulu {
+            @(Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+              Where-Object DisplayName -eq 'Paratoner Risk Analizi')
+          }
+          $yeni = (Resolve-Path "paket/Paratoner-Risk-Analizi-$env:SURUM-x64.msi").Path
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern '*-x64.msi' --dir eski
+          if ($LASTEXITCODE) { throw 'Yayındaki paket indirilemedi' }
+          Kur (Get-ChildItem eski/*.msi)[0].FullName
+          "Önce: $((Kurulu).DisplayVersion)"
+          Kur $yeni
+          $k = Kurulu
+          "Sonra: $($k.DisplayVersion)"
+          if ($k.Count -ne 1 -or $k[0].DisplayVersion -ne $env:SURUM) { throw 'Üzerine kurulum eski sürümü değiştirmedi' }
+          $exe = @(Get-ChildItem "$env:ProgramFiles\Paratoner Risk Analizi" -Filter *.exe | Where-Object Name -notlike 'unins*')
+          if ($exe.Count -ne 1) { throw "Program dosyası bulunamadı: $($exe.Name)" }
+
+          function PencereBekle($yol) {
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep 1
+              $p = Get-Process | Where-Object { $_.Path -eq $yol -and $_.MainWindowHandle -ne 0 }
+              if ($p) { Start-Sleep 10; $p.Refresh(); if ($p.HasExited) { throw 'Program kapandı' }; return $p }
+            }
+            throw 'Pencere açılmadı'
+          }
+          Start-Process $exe[0].FullName
+          $p = PencereBekle $exe[0].FullName
+          "Açıldı: $($p.MainWindowTitle), yanıt veriyor: $($p.Responding)"
+          if (-not $p.Responding) { throw 'Program yanıt vermiyor' }
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep 3
+
+          # Program içinden güncellemenin son adımı: geçici kopya paketi kurar ve programı yeniden açar.
+          $kopya = "$env:RUNNER_TEMP\guncelleyici.exe"
+          Copy-Item $exe[0].FullName $kopya
+          Set-Content "$env:RUNNER_TEMP\bos.txt" '' -NoNewline
+          Start-Process $kopya -ArgumentList '--guncelleme-kur', "`"$yeni`"", "`"$($exe[0].FullName)`"" -RedirectStandardInput "$env:RUNNER_TEMP\bos.txt"
+          $p = PencereBekle $exe[0].FullName
+          $satir = (Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)").CommandLine
+          "Güncelleyici sonrası: $satir"
+          if ($satir -notlike '*--guncelleme-sonucu*tamam*') { throw 'Güncelleyici kurulumu bitiremedi' }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paket
+          path: paket/
+          if-no-files-found: error
+
+  yayinla:
+    name: Yayınla
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: paket
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket
+          path: paket
+      - name: Notu hazırla ve yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ needs.paket.outputs.surum }}
+        run: |
+          gh release download --pattern 'Kesif-*.apk' --dir paket
+          python3 - <<'PY'
+          import hashlib, os, pathlib, re
+          s = os.environ['SURUM']
+          gunluk = pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8')
+          yeni = re.search(rf'^## \[{re.escape(s)}\][^\n]*\n(.*?)(?=^## \[|\Z)', gunluk, re.M | re.S)[1].strip()
+          # GitHub notlarında satır sonu korunur; sarılmış satırlar birleştirilir.
+          yeni = re.sub(r'\n[ ]*(?=[^\s#-])', ' ', yeni.replace('\n\n', '\0')).replace('\0', '\n\n')
+          ozet = '\n'.join(f'- `{d.name}`: `{hashlib.sha256(d.read_bytes()).hexdigest()}`' for d in sorted(pathlib.Path('paket').iterdir()))
+          n = pathlib.Path('.github/surum-notu.md').read_text(encoding='utf-8')
+          pathlib.Path('not.md').write_text(n.replace('{SURUM}', s).replace('{YENILIKLER}', yeni).replace('{OZETLER}', ozet), encoding='utf-8')
+          PY
+          gh release create "v$SURUM" paket/* --verify-tag --latest --title "Paratoner Risk Analizi $SURUM" --notes-file not.md

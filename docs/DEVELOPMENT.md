@@ -39,6 +39,13 @@ Yayında paketin adı `Paratoner-Risk-Analizi-<sürüm>-x64.msi`, etiketi `v<sü
 işaretlenmelidir; program başka adı kabul etmez. Sürüm notu pencereye CHANGELOG'un `## [<sürüm>] - tarih`
 başlığından gelir.
 
+## Sürüm yayınlamak
+
+Sürüm numarası `package.json`, `package-lock.json`, `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock`
+dosyalarında aynı olmalı, CHANGELOG'da `## [<sürüm>] - tarih` başlığı bulunmalıdır. `main`'e `v<sürüm>`
+etiketi gönderilince `.github/workflows/surum.yml` MSI'yı derler, Windows'ta yayındaki sürümün üzerine kurup
+açar, geçerse yayınlar. Keşif APK'sı önceki yayından aynen taşınır; yeni APK elle imzalanıp eklenir.
+
 ## Temalar
 
 Renkler `src/arayuz/stil/temalar.css` dosyasındadır; renk adları değişmez. Listesi ve küçük resim renkleri

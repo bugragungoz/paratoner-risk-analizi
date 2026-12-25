@@ -1,7 +1,3 @@
-> [!WARNING]
-> This page describes a version that is not released yet. The new window and the in-app update have not been
-> tested on Windows. The latest download is 1.11.0; its calculation is the same, its interface is older.
-
 <p align="center"><img src="src-tauri/icons/icon.png" width="96" alt="Paratoner Risk Analizi logo"></p>
 <h1 align="center">Paratoner Risk Analizi</h1>
 <p align="center"><b>Calculates and reports lightning protection with ESE air terminals, on a map.</b></p>
