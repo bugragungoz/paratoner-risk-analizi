@@ -469,6 +469,8 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
     }
 
     async function tus(e: KeyboardEvent) {
+      // Üstte form ya da onay penceresi varken tuşlar ona aittir (Esc'yi pencere kendisi işler ve iptal eder).
+      if (e.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const { mod, moddanCik } = guncel.current.props;
       const poligonModu = mod === 'yapi' || mod === 'parsel';
       const hedef = e.target as HTMLElement | null;

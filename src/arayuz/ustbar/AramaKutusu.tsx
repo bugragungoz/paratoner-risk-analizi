@@ -60,12 +60,18 @@ export function AramaKutusu({ git, merkez }: { git: (lat: number, lng: number) =
   function degisti(deger: string) {
     setSorgu(deger);
     setArandi(false);
+    // Yanıtı beklenen önceki arama artık bu metne ait değil.
+    istekNo.current++;
+    setYukleniyor(false);
     if (zamanlayici.current) clearTimeout(zamanlayici.current);
     if (google && !koordinatCoz(deger)) zamanlayici.current = setTimeout(() => ara(deger, false), 300);
     if (!google) setSonuclar([]);
   }
 
   async function sec(s: Sonuc) {
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    istekNo.current++;
+    setYukleniyor(false);
     setAcik(false);
     if (s.tur === 'osm') {
       git(s.sonuc.lat, s.sonuc.lng);

@@ -47,6 +47,15 @@ Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve
 - Yapıştırılan metindeki görünmez denetim karakterleri Word ve KML dosyasını bozuyordu. Word raporunda
   çok satırlı not tek satıra iniyordu.
 - Paratoner silindikten sonra yeni paratonere kullanılan bir ad öneriliyordu.
+- Çizimden vazgeçme sorusunda Esc aynı soruyu yeniden açıyordu; şimdi çizime döner.
+- Form açıkken Ctrl+Z arkadaki projeyi geri alıyordu; form kaydedilince geri alınan değişiklik
+  dönüyordu.
+- Basılı tutulan Ctrl+S dosyayı art arda kaydediyordu.
+- Aynı DXF altlığı yeniden seçilince haritada eski çizim kalıyordu.
+- Konum aramasında yazı değiştirildikten sonra önceki aramanın sonuçları görünebiliyordu.
+- Sayı kutuları, altlık adımları, çember yükseklikleri ve durum çubuğundaki Nk, arayüz dilinin
+  ondalık ayracını kullanır (Türkçe virgül, İngilizce nokta).
+- Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
 
 ### Güvenlik
 

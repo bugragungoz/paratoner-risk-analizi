@@ -2,6 +2,7 @@ import { SEVIYELER, type Seviye } from '../../core';
 import { useProje } from '../durum/ProjeSaglayici';
 import type { HaritaGorunumu } from '../harita/Harita';
 import { Anahtar } from '../ortak/Anahtar';
+import { sayiYaz } from '../ortak/sayiYaz';
 import { useMetinler } from '../ortak/useMetinler';
 
 interface Props {
@@ -19,7 +20,8 @@ const gecis = <T,>(kume: Set<T>, deger: T): Set<T> => {
 /** Haritada neyin gösterileceği (yalnızca görsel; hesabı etkilemez). */
 export function GorunumPaneli({ gorunum, degistir }: Props) {
   const { proje, ayarlar, ayarGuncelle } = useProje();
-  const t = useMetinler().gorunum;
+  const m = useMetinler();
+  const t = m.gorunum;
   const tumEsikler = [...new Set(proje.paratonerler.flatMap((p) => p.h_esikleri))].sort((a, b) => a - b);
 
   return (
@@ -31,7 +33,7 @@ export function GorunumPaneli({ gorunum, degistir }: Props) {
         <>
           <h4>{t.cemberH}</h4>
           {tumEsikler.map((h) => (
-            <Anahtar key={h} id={`h-${h}`} checked={gorunum.hEsikleri.has(h)} onCheckedChange={() => degistir({ ...gorunum, hEsikleri: gecis(gorunum.hEsikleri, h) })} etiket={`h = ${h} m`} />
+            <Anahtar key={h} id={`h-${h}`} checked={gorunum.hEsikleri.has(h)} onCheckedChange={() => degistir({ ...gorunum, hEsikleri: gecis(gorunum.hEsikleri, h) })} etiket={`h = ${sayiYaz(h, m)} m`} />
           ))}
           <h4>{t.cemberSeviye}</h4>
           {SEVIYELER.map((sv: Seviye) => (

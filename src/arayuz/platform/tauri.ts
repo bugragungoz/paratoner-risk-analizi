@@ -132,8 +132,13 @@ export async function projeDosyasiOku(yol: string): Promise<string> {
   return invoke<string>('proje_dosyasi_oku', { yol });
 }
 
-export async function projeDosyasiYaz(yol: string, icerik: string): Promise<void> {
-  await invoke('proje_dosyasi_yaz', { yol, icerik });
+let sonYazma: Promise<unknown> = Promise.resolve();
+
+/** Yazmalar sırayla yapılır: art arda iki Kaydet aynı geçici dosyaya aynı anda yazmasın. */
+export function projeDosyasiYaz(yol: string, icerik: string): Promise<void> {
+  const bu = sonYazma.catch(() => {}).then(() => invoke<void>('proje_dosyasi_yaz', { yol, icerik }));
+  sonYazma = bu;
+  return bu;
 }
 
 /** Masaüstünde kaydetme penceresi açar; seçilen yolu döner (iptalde null). */

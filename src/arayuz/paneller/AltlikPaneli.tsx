@@ -11,6 +11,7 @@ import { aciRengi } from '../harita/aci';
 import { varsayilanTekRenk } from '../harita/altlikKatmani';
 import { koyuZeminMi } from '../harita/katmanlar';
 import { Anahtar } from '../ortak/Anahtar';
+import { sayiYaz } from '../ortak/sayiYaz';
 import { useMetinler } from '../ortak/useMetinler';
 import { tauriMi } from '../platform/tauri';
 
@@ -18,8 +19,6 @@ interface Props {
   altlik: AltlikIslemleri;
   altligaGit: () => void;
 }
-
-const sayiTr = (x: number, b = 1) => x.toFixed(b).replace('.', ',');
 
 export function AltlikPaneli({ altlik, altligaGit }: Props) {
   const m = useMetinler();
@@ -30,7 +29,7 @@ export function AltlikPaneli({ altlik, altligaGit }: Props) {
   if (!ayar) return null;
 
   const birimler = altlikBirimleri(m);
-  if (!birimler.some(([b]) => b === ayar.birim)) birimler.push([ayar.birim, `${ayar.birim} m`]);
+  if (!birimler.some(([b]) => b === ayar.birim)) birimler.push([ayar.birim, `${sayiYaz(ayar.birim, m)} m`]);
   const kilitli = ayar.kilitli === true;
   const tekRenk = ayar.tekRenk ?? varsayilanTekRenk(koyuZeminMi(ayarlar.katman, haritaAnahtarlari));
 
@@ -137,7 +136,7 @@ export function AltlikPaneli({ altlik, altligaGit }: Props) {
                 <select value={adim} aria-label={m.altlik.adim} onChange={(e) => setAdim(Number(e.target.value))}>
                   {[0.1, 1, 10].map((a) => (
                     <option key={a} value={a}>
-                      {sayiTr(a, a < 1 ? 1 : 0)} m
+                      {sayiYaz(a, m)} m
                     </option>
                   ))}
                 </select>
@@ -157,7 +156,7 @@ export function AltlikPaneli({ altlik, altligaGit }: Props) {
                 <select value={aciAdimi} aria-label={m.altlik.adim} onChange={(e) => setAciAdimi(Number(e.target.value))}>
                   {[0.1, 1, 5].map((a) => (
                     <option key={a} value={a}>
-                      {sayiTr(a, a < 1 ? 1 : 0)}°
+                      {sayiYaz(a, m)}°
                     </option>
                   ))}
                 </select>

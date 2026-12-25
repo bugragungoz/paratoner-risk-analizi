@@ -175,6 +175,9 @@ export function Uygulama() {
     setMod('yapi');
   }
 
+  /** Yapı, paratoner ya da KML formu açıkken geri alma kapalıdır: form, açıldığı andaki öğeyi kaydeder. */
+  const formAcik = !!(yeniParatonerKonumu || duzenlenenParatoner || yeniYapiPoligonu || duzenlenenYapi || kml.onizleme);
+
   // Genel klavye kısayolları. Çizim modlarında Ctrl+Z haritaya aittir (son noktayı geri alır).
   useEffect(() => {
     function tus(e: KeyboardEvent) {
@@ -183,6 +186,8 @@ export function Uygulama() {
       const yaziyor = !!hedef && (hedef.tagName === 'INPUT' || hedef.tagName === 'TEXTAREA' || hedef.isContentEditable);
       const cizimde = mod === 'yapi' || mod === 'parsel' || mod === 'olcum';
       const ctrl = e.ctrlKey || e.metaKey;
+      // Basılı tutulan tuş kaydetmeyi ya da dosya penceresini art arda başlatmasın.
+      if (ctrl && e.repeat && ['s', 'o', 'n'].includes(e.key.toLowerCase())) return e.preventDefault();
       if (ctrl && e.key.toLowerCase() === 's') {
         e.preventDefault();
         if (e.shiftKey) farkliKaydet();
@@ -211,10 +216,10 @@ export function Uygulama() {
       } else if (e.key === 'F1') {
         e.preventDefault();
         setAcikPencere('kisayollar');
-      } else if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey && !yaziyor && !cizimde) {
+      } else if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey && !yaziyor && !cizimde && !formAcik) {
         e.preventDefault();
         geriAl();
-      } else if (ctrl && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !yaziyor && !cizimde) {
+      } else if (ctrl && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !yaziyor && !cizimde && !formAcik) {
         e.preventDefault();
         yinele();
       } else if (e.key === 'F11') {
@@ -224,7 +229,7 @@ export function Uygulama() {
     }
     window.addEventListener('keydown', tus);
     return () => window.removeEventListener('keydown', tus);
-  }, [mod, kaydet, farkliKaydet, ac, yeni, geriAl, yinele, ayarlariAc, ayarlar.boyut, ayarGuncelle, kosullarKabul]);
+  }, [mod, formAcik, kaydet, farkliKaydet, ac, yeni, geriAl, yinele, ayarlariAc, ayarlar.boyut, ayarGuncelle, kosullarKabul]);
 
   function poligonDuzenlemeBitir() {
     const id = poligonDuzenlenen;

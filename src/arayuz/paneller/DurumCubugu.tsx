@@ -3,6 +3,7 @@ import { eksikYapilar, hesabaGirenParatonerler, raporOzeti, type LatLng } from '
 import { useProje } from '../durum/ProjeSaglayici';
 import { IMLEC_OLAYI } from '../harita/Harita';
 import type { GuncellemeAsamasi } from '../durum/useGuncelleme';
+import { sayiYaz } from '../ortak/sayiYaz';
 import { useMetinler } from '../ortak/useMetinler';
 import { DEPO_ADRESI } from '../ortak/yasal';
 import { disBaglantiAc } from '../platform/tauri';
@@ -67,7 +68,7 @@ export function DurumCubugu({ hesapTablosuAc, ayarlariAc, hakkindaAc, guncelleme
       <span className="durum-cubugu-bosluk" />
       <ImlecKoordinati />
       <button className="durum-cubugu-oge durum-cubugu-parametre" onClick={ayarlariAc} title={t.parametreler}>
-        Nk {proje.Nk ?? '–'} · ΔT {proje.deltaT_modu === 'paratoner' ? t.paratonerBazli : proje.deltaT !== null ? `${proje.deltaT} µs` : '–'}
+        Nk {proje.Nk != null ? sayiYaz(proje.Nk, m) : '–'} · ΔT {proje.deltaT_modu === 'paratoner' ? t.paratonerBazli : proje.deltaT !== null ? `${proje.deltaT} µs` : '–'}
       </button>
       <button className="durum-cubugu-oge" onClick={hakkindaAc} title={t.surumIpucu}>
         <span className="mono">v{__UYGULAMA_SURUMU__}</span>

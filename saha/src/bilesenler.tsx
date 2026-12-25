@@ -68,7 +68,8 @@ export function SayiAlani({
         onChange={(e) => {
           setMetin(e.target.value);
           const s = sayiOku(e.target.value);
-          if (s === null || !Number.isNaN(s)) degisti(s);
+          // Geçersiz girişte değer boş kalır: kutuda "3x" yazarken önceki 3 kaydedilmesin.
+          degisti(Number.isNaN(s) ? null : s);
         }}
       />
     </label>

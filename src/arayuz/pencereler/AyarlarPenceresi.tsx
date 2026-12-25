@@ -19,11 +19,12 @@ import { bildirimiKoru } from '../ortak/bildirimiKoru';
 import { SayiGirdisi } from '../ortak/SayiGirdisi';
 import { disBaglantiAc, otomatikKayitlariListele, tauriMi, type OtomatikKayitBilgisi } from '../platform/tauri';
 import { useMetinler } from '../ortak/useMetinler';
+import type { Metinler } from '../../dil';
 
 export type AyarSekmesi = 'gorunum' | 'proje' | 'profiller' | 'rapor' | 'harita' | 'kayitlar' | 'hakkinda';
 
 const tarih = (ms: number, yerel: string) => new Date(ms).toLocaleString(yerel, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const boyut = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+const boyut = (b: number, m: Metinler) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${m.bicim.sayi(b / 1024 / 1024)} MB`);
 
 /** Otomatik kayıt klasörü ve içindeki kayıtlar/yedekler (masaüstü). */
 function OtomatikKayitlar({ kurtarmaAc }: { kurtarmaAc: (yol: string) => void }) {
@@ -66,7 +67,7 @@ function OtomatikKayitlar({ kurtarmaAc }: { kurtarmaAc: (yol: string) => void })
                 {k.dosyaAdi}
               </span>
               <span className="kayit-satiri-bilgi">
-                {tarih(k.degistirilmeMs, m.bicim.yerel)} · {boyut(k.boyut)}
+                {tarih(k.degistirilmeMs, m.bicim.yerel)} · {boyut(k.boyut, m)}
               </span>
               <button className="mini-buton" onClick={() => kurtarmaAc(k.yol)}>
                 {m.genel.ac}

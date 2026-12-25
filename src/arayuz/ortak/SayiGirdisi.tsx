@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
 import { ondalikSayi } from '../../core';
+import { sayiYaz } from './sayiYaz';
+import { useMetinler } from './useMetinler';
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
   deger: number | null | undefined;
@@ -12,11 +14,12 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'o
 }
 
 /**
- * Türkçe ondalık girişi ("3,5") kabul eden sayı kutusu. Geçersiz ya da aralık dışı girişte kutu
+ * Virgüllü ve noktalı ondalık girişi ("3,5", "3.5") kabul eden sayı kutusu. Geçersiz ya da aralık dışı girişte kutu
  * işaretlenir ve değer boş (null) bildirilir: kutuda "9x" yazarken önceki 9 kaydedilmesin.
  */
 export function SayiGirdisi({ deger, degisti, asgari, asgariHaric, azami, className = '', ...geri }: Props) {
-  const [metin, setMetin] = useState(deger === null || deger === undefined ? '' : String(deger).replace('.', ','));
+  const m = useMetinler();
+  const [metin, setMetin] = useState(deger === null || deger === undefined ? '' : sayiYaz(deger, m));
 
   /** Bu kutunun son bildirdiği değer: aynısı geri gelince yazılan metin değiştirilmez. */
   const bildirilen = useRef<number | null>(deger ?? null);
@@ -25,8 +28,8 @@ export function SayiGirdisi({ deger, degisti, asgari, asgariHaric, azami, classN
     const yeni = deger ?? null;
     if (yeni === bildirilen.current) return;
     bildirilen.current = yeni;
-    setMetin(yeni === null ? '' : String(yeni).replace('.', ','));
-  }, [deger]);
+    setMetin(yeni === null ? '' : sayiYaz(yeni, m));
+  }, [deger, m]);
 
   const aralikta = (n: number) => (asgari === undefined || (asgariHaric ? n > asgari : n >= asgari)) && (azami === undefined || n <= azami);
   const sayi = ondalikSayi(metin);
