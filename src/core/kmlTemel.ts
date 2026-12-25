@@ -6,7 +6,11 @@ export const KML_SEMA_SURUMU = 1;
 
 export type KmlAlanlari = Record<string, string | number | null | undefined>;
 
-export const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** XML 1.0'da yazılamayan denetim karakterleri (ör. Word'den yapıştırılan satır sonu U+000B) boşluk olur; yoksa dosya açılmaz. */
+// eslint-disable-next-line no-control-regex
+export const xmlTemiz = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, ' ');
+
+export const xml = (s: string) => xmlTemiz(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Sayıyı KML'e yazılacak biçimde (ondalık nokta, en fazla 6 basamak) verir. */
 export function kmlSayi(x: number): string {

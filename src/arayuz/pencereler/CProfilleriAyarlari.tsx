@@ -33,7 +33,7 @@ function Katsayi({ ad, deger, degisti }: { ad: TekliC; deger: number | null; deg
         <option value="">{m.cProfil.yapidaSecilir}</option>
         {cSecenekleri(m)[ad].map((s) => (
           <option key={s.deger} value={s.deger}>
-            {cMetni(m, s.deger)} — {s.etiket}
+            {cMetni(m, s.deger)}: {s.etiket}
           </option>
         ))}
       </select>
@@ -43,7 +43,7 @@ function Katsayi({ ad, deger, degisti }: { ad: TekliC; deger: number | null; deg
 
 export function CProfilleriAyarlari() {
   const { ayarlar, ayarGuncelle } = useProje();
-  const { onayla } = useEtkilesim();
+  const { bildir } = useEtkilesim();
   const m = useMetinler();
   const t = m.cProfil;
   const profiller = ayarlar.cProfilleri;
@@ -65,20 +65,11 @@ export function CProfilleriAyarlari() {
     degistir(p.id, { C2_secim: { ...mevcut, [alan]: deger as Malzeme } });
   }
 
-  async function sil(p: CProfili) {
-    if (await onayla({ baslik: t.silBaslik, aciklama: t.silAciklama(p.ad || t.adsiz), onayEtiketi: m.genel.sil, tehlikeli: true })) {
-      yaz(profiller.filter((x) => x.id !== p.id));
-    }
-  }
-
-  async function ornekleriYukle() {
-    const onay = await onayla({
-      baslik: t.ornekBaslik,
-      aciklama: t.ornekAciklama,
-      onayEtiketi: t.geriYukle,
-      tehlikeli: true,
-    });
-    if (onay) yaz(ornekProfiller(m));
+  /** Listeyi hemen değiştirir; bildirimdeki "Geri al" önceki listeyi getirir. */
+  function yazVeBildir(liste: CProfili[], bildirim: string) {
+    const onceki = profiller;
+    yaz(liste);
+    bildir(bildirim, 'bilgi', { etiket: m.ust.geriAl, yap: () => yaz(onceki) });
   }
 
   return (
@@ -133,7 +124,7 @@ export function CProfilleriAyarlari() {
                 <Katsayi ad="C3" deger={p.C3} degisti={(d) => degistir(p.id, { C3: d })} />
                 <Katsayi ad="C4" deger={p.C4} degisti={(d) => degistir(p.id, { C4: d })} />
                 <Katsayi ad="C5" deger={p.C5} degisti={(d) => degistir(p.id, { C5: d })} />
-                <button type="button" className="ikincil-buton sola-yasla" onClick={() => sil(p)}>
+                <button type="button" className="ikincil-buton sola-yasla" onClick={() => yazVeBildir(profiller.filter((x) => x.id !== p.id), t.silindi(p.ad.trim() || t.adsiz))}>
                   <Trash2 size={13} /> {t.silBaslik}
                 </button>
               </div>
@@ -146,7 +137,10 @@ export function CProfilleriAyarlari() {
         <button type="button" onClick={() => yaz([...profiller, bosProfil(t.yeniProfil)])} disabled={profiller.length >= PROFIL_SAYISI_SINIRI}>
           <Plus size={14} /> {t.profilEkle}
         </button>
-        <button type="button" className="baglanti-buton" onClick={ornekleriYukle}>
+      </div>
+      <div className="ayar-tehlike">
+        <span>{t.ornekAciklama}</span>
+        <button type="button" onClick={() => yazVeBildir(ornekProfiller(m), t.geriYuklendi)}>
           {t.ornekBaslik}
         </button>
       </div>

@@ -15,6 +15,7 @@ import {
 } from '../../core';
 import { useEtkilesim } from '../ortak/Etkilesim';
 import type { Metinler } from '../../dil';
+import { sayiYaz } from '../ortak/sayiYaz';
 import { useMetinler } from '../ortak/useMetinler';
 import { dxfDosyasiOku, dxfDosyasiSec, tauriMi } from '../platform/tauri';
 import { altlikAyarla, altlikGuncelle } from './eylemler';
@@ -47,7 +48,7 @@ export const altlikBirimleri = (m: Metinler): [number, string][] => [
   [0.3048, m.altlik.birimler.ft],
 ];
 
-export const birimAdi = (birim: number, m: Metinler) => altlikBirimleri(m).find(([b]) => b === birim)?.[1] ?? `${birim} m`;
+export const birimAdi = (birim: number, m: Metinler) => altlikBirimleri(m).find(([b]) => b === birim)?.[1] ?? `${sayiYaz(birim, m)} m`;
 
 /**
  * `konum`: harita merkezi (koordinatsız çizim buraya konur) ve proje ortası (TUREF diliminin seçiminde

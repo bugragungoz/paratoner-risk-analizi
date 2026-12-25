@@ -8,7 +8,7 @@ import { SayiGirdisi } from '../ortak/SayiGirdisi';
 import { useMetinler } from '../ortak/useMetinler';
 
 export function KotPaneli() {
-  const { proje, guncelle } = useProje();
+  const { proje, guncelle, sil: silVeBildir } = useProje();
   const { onayla } = useEtkilesim();
   const m = useMetinler();
   const t = m.kot;
@@ -35,9 +35,7 @@ export function KotPaneli() {
       });
       return;
     }
-    if (await onayla({ baslik: t.silBaslik, aciklama: t.silAciklama(k.isim, kotMetni(k.taban_kottan_yukseklik_m)), onayEtiketi: m.genel.sil, tehlikeli: true })) {
-      guncelle(kotSil(k.id));
-    }
+    silVeBildir(kotSil(k.id), m.oge.silindi(`${k.isim} (${kotMetni(k.taban_kottan_yukseklik_m)} m)`));
   }
 
   return (

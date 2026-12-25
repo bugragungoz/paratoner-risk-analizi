@@ -30,13 +30,15 @@ export class AltlikKatmani extends L.Layer {
   private opaklik = 0.85;
   private kare = 0;
   private anahtar = '';
+  private cozum: DxfAltligi | null = null;
   private harita: L.Map | null = null;
 
-  /** Çizim, ayar ya da zemin değişince çağrılır; koordinatlar yalnızca hizalama değişince yeniden hesaplanır. */
+  /** Çizim, ayar ya da zemin değişince çağrılır; koordinatlar yalnızca çizim ya da hizalama değişince yeniden hesaplanır. */
   ayarla(cozum: DxfAltligi, ayar: AltlikAyari, koyuZemin: boolean) {
     const anahtar = JSON.stringify([ayar.hizalama, ayar.birim]);
-    if (anahtar !== this.anahtar || this.parcalar.length === 0) {
+    if (anahtar !== this.anahtar || cozum !== this.cozum) {
       this.anahtar = anahtar;
+      this.cozum = cozum;
       const don = altlikDonusturucu(ayar.hizalama, ayar.birim);
       const crs = L.CRS.EPSG3857;
       this.parcalar = cozum.parcalar.map((p) => {

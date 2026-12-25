@@ -8,6 +8,7 @@ import '@fontsource/geist/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import 'leaflet/dist/leaflet.css'; // tema stillerinden ÖNCE: tema, Leaflet varsayılanlarını ezebilsin
 import './arayuz/stil/bugra.css';
+import './arayuz/stil/temalar.css'; // bugra.css'ten sonra: tema köşeleri ve yazı tipini de verebilir
 import './arayuz/stil/arayuz.css';
 import { ProjeSaglayici } from './arayuz/durum/ProjeSaglayici';
 import { EtkilesimSaglayici } from './arayuz/ortak/Etkilesim';

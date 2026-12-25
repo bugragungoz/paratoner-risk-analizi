@@ -43,6 +43,6 @@ export const sabitTr = {
     su_deposu: 'Yüksek konumlu; sürekli kullanım ve çevresel sonuç düşük',
     tank: 'Metal yapı; parlayıcı içerik riski; personelsiz',
     jenerator_odasi: 'Metal yapı; yakıt içeriği; personelsiz',
-    diger: 'Varsayılan değerler — gözden geçirilmelidir',
+    diger: 'Varsayılan değerler, gözden geçirilmelidir',
   },
 };

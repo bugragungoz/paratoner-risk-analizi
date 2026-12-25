@@ -32,7 +32,18 @@ interface Bildirim {
   id: number;
   tur: BildirimTuru;
   metin: string;
+  eylem?: BildirimEylemi | undefined;
 }
+
+/** Bildirimdeki tek düğme ("Geri al"). */
+export interface BildirimEylemi {
+  etiket: string;
+  yap: () => void;
+}
+
+/** Bildirimin ekranda kalma süresi (ms); üzerine gelinince durur. */
+const BILDIRIM_SURESI = 5000;
+const HATA_SURESI = 8000;
 
 /** Onay pencerelerinin varsayılan düğmeleri ve genel metinler (dil değişince ProjeSaglayici günceller). */
 export interface EtkilesimEtiketleri {
@@ -57,7 +68,9 @@ interface EtkilesimBaglami {
   onayla: (s: OnaySecenekleri) => Promise<boolean>;
   /** Birden fazla seçenekli soru; vazgeçilirse null. */
   sec: <T extends string>(s: SecimIstegi<T>) => Promise<T | null>;
-  bildir: (metin: string, tur?: BildirimTuru) => void;
+  /** Altta tek bildirim gösterir; yenisi eskisinin yerini alır. Bildirimin numarasını döner. */
+  bildir: (metin: string, tur?: BildirimTuru, eylem?: BildirimEylemi) => number;
+  bildirimKapat: (id: number) => void;
 }
 
 interface AcikIstek {
@@ -84,7 +97,8 @@ const DUGME_SINIFI: Record<NonNullable<SecimSecenegi<string>['tur']>, string> = 
 export function EtkilesimSaglayici({ children }: { children: ReactNode }) {
   const [istek, setIstek] = useState<AcikIstek | null>(null);
   const cozucu = useRef<((sonuc: string | null) => void) | null>(null);
-  const [bildirimler, setBildirimler] = useState<Bildirim[]>([]);
+  const [bildirim, setBildirim] = useState<Bildirim | null>(null);
+  const [bildirimUstunde, setBildirimUstunde] = useState(false);
   const sayac = useRef(0);
   const [etiketler, etiketleriAyarla] = useState<EtkilesimEtiketleri>(TR_ETIKETLER);
 
@@ -122,11 +136,18 @@ export function EtkilesimSaglayici({ children }: { children: ReactNode }) {
     coz?.(sonuc);
   };
 
-  const bildir = useCallback((metin: string, tur: BildirimTuru = 'bilgi') => {
+  const bildir = useCallback((metin: string, tur: BildirimTuru = 'bilgi', eylem?: BildirimEylemi) => {
+    setBildirimUstunde(false);
     const id = ++sayac.current;
-    setBildirimler((b) => [...b, { id, tur, metin }]);
-    setTimeout(() => setBildirimler((b) => b.filter((x) => x.id !== id)), tur === 'hata' ? 8000 : 4000);
+    setBildirim({ id, tur, metin, eylem });
+    return id;
   }, []);
+  const bildirimKapat = useCallback((id: number) => setBildirim((b) => (b?.id === id ? null : b)), []);
+  useEffect(() => {
+    if (!bildirim || bildirimUstunde) return;
+    const z = setTimeout(() => setBildirim(null), bildirim.tur === 'hata' ? HATA_SURESI : BILDIRIM_SURESI);
+    return () => clearTimeout(z);
+  }, [bildirim, bildirimUstunde]);
 
   // Yakalanmamış bir işlem hatası sessizce kaybolmasın: kullanıcıya bildirilir.
   useEffect(() => {
@@ -138,7 +159,7 @@ export function EtkilesimSaglayici({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('unhandledrejection', yakala);
   }, [bildir, etiketler]);
 
-  const deger = useMemo(() => ({ etiketler, etiketleriAyarla, onayla, sec, bildir }), [etiketler, onayla, sec, bildir]);
+  const deger = useMemo(() => ({ etiketler, etiketleriAyarla, onayla, sec, bildir, bildirimKapat }), [etiketler, onayla, sec, bildir, bildirimKapat]);
 
   return (
     <Baglam.Provider value={deger}>
@@ -165,11 +186,28 @@ export function EtkilesimSaglayici({ children }: { children: ReactNode }) {
         </AlertDialog.Portal>
       </AlertDialog.Root>
       <div className="bildirim-kap" role="status" aria-live="polite">
-        {bildirimler.map((b) => (
-          <div key={b.id} className={`bildirim bildirim-${b.tur}`}>
-            {b.metin}
+        {bildirim && (
+          <div
+            key={bildirim.id}
+            className={`bildirim bildirim-${bildirim.tur}`}
+            onMouseEnter={() => setBildirimUstunde(true)}
+            onMouseLeave={() => setBildirimUstunde(false)}
+          >
+            <span>{bildirim.metin}</span>
+            {bildirim.eylem && (
+              <button
+                type="button"
+                className="bildirim-eylem"
+                onClick={() => {
+                  bildirim.eylem?.yap();
+                  bildirimKapat(bildirim.id);
+                }}
+              >
+                {bildirim.eylem.etiket}
+              </button>
+            )}
           </div>
-        ))}
+        )}
       </div>
     </Baglam.Provider>
   );

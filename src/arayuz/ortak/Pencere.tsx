@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { bildirimiKoru } from './bildirimiKoru';
 import { useEtkilesim } from './Etkilesim';
 
 interface Props {
@@ -22,7 +23,7 @@ export function Pencere({ acik, kapat, baslik, children, boyut = 'normal', ustSa
     <Dialog.Root open={acik} onOpenChange={(a) => !a && kapat()}>
       <Dialog.Portal>
         <Dialog.Overlay className={`pencere-arkaplan ${saydam ? 'saydam' : ''}`} />
-        <Dialog.Content className={`pencere pencere-${boyut}`} aria-describedby={undefined}>
+        <Dialog.Content className={`pencere pencere-${boyut}`} aria-describedby={undefined} onPointerDownOutside={bildirimiKoru}>
           <div className="pencere-ustbar">
             <Dialog.Title className="pencere-baslik">{baslik}</Dialog.Title>
             <div className="pencere-ust-sag">

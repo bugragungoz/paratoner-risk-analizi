@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { paratonerTepeKotu, yeniParatoner, type LatLng, type Paratoner } from '../../core';
+import { paratonerTepeKotu, siradakiAd, yeniParatoner, type LatLng, type Paratoner } from '../../core';
 import { useProje } from '../durum/ProjeSaglayici';
 import { DeltaTSecici } from '../paneller/ProjeParametreleriPaneli';
 import { Anahtar } from '../ortak/Anahtar';
@@ -22,10 +22,11 @@ export function ParatonerFormu({ konum, duzenlenen, kapat, kaydet }: Props) {
   const t = m.paratonerFormu;
   const { sayi, kot: kotMetni } = m.bicim;
   const paratonerBazli = proje.deltaT_modu === 'paratoner';
-  const [isim, setIsim] = useState(duzenlenen?.isim ?? `P${proje.paratonerler.length + 1}`);
+  const [isim, setIsim] = useState(duzenlenen?.isim ?? siradakiAd('P', proje.paratonerler.map((p) => p.isim)));
   const [taban, setTaban] = useState<'kot' | 'yapi'>(duzenlenen?.yapi_id ? 'yapi' : 'kot');
-  const [kotId, setKotId] = useState(duzenlenen?.kot_seviyesi_id ?? proje.kot_seviyeleri[0]?.id ?? '');
-  const [yapiId, setYapiId] = useState(duzenlenen?.yapi_id ?? proje.yapilar[0]?.id ?? '');
+  // Bağlı olduğu kot ya da yapı projede yoksa (eski dosya) listede görünen ilk öğe seçili sayılır.
+  const [kotId, setKotId] = useState((proje.kot_seviyeleri.find((k) => k.id === duzenlenen?.kot_seviyesi_id) ?? proje.kot_seviyeleri[0])?.id ?? '');
+  const [yapiId, setYapiId] = useState((proje.yapilar.find((y) => y.id === duzenlenen?.yapi_id) ?? proje.yapilar[0])?.id ?? '');
   const [mast, setMast] = useState<number | null>(duzenlenen?.mast_yuksekligi_m ?? null);
   const [esikler, setEsikler] = useState<number[]>(duzenlenen?.h_esikleri ?? proje.h_esikleri_varsayilan);
   const [deltaT, setDeltaT] = useState<number | null>(duzenlenen?.deltaT ?? null);
@@ -79,11 +80,11 @@ export function ParatonerFormu({ konum, duzenlenen, kapat, kaydet }: Props) {
             <div className="form-grid-2">
               <label>
                 {t.enlem}
-                <SayiGirdisi deger={lat} degisti={setLat} />
+                <SayiGirdisi deger={lat} degisti={setLat} asgari={-90} azami={90} />
               </label>
               <label>
                 {t.boylam}
-                <SayiGirdisi deger={lng} degisti={setLng} />
+                <SayiGirdisi deger={lng} degisti={setLng} asgari={-180} azami={180} />
               </label>
             </div>
           )}

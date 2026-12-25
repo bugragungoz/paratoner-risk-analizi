@@ -22,6 +22,7 @@ import {
   WidthType,
 } from 'docx';
 import type { RaporBlogu, RaporIcerigi } from '../../core';
+import { xmlTemiz } from '../../core/kmlTemel';
 import type { RaporGorseli, RaporGorselleri } from './gorsel';
 
 const FONT = 'Calibri';
@@ -40,6 +41,18 @@ const ICERIK_PX = Math.round((ICERIK_TWIP / 1440) * 96);
 
 const run = (text: string, o: { kalin?: boolean; boyut?: number; renk?: string; italik?: boolean } = {}) =>
   new TextRun({ text, font: FONT, size: o.boyut ?? P_GOVDE, bold: !!o.kalin, italics: !!o.italik, ...(o.renk ? { color: o.renk } : {}) });
+
+/** Çok satırlı metin: her satır sonu Word'de de yeni satır olur (tek TextRun'da boşluğa dönüşüyordu). */
+const satirliRun = (metin: string, o: { kalin?: boolean; boyut?: number; italik?: boolean }) =>
+  metin.split(/\r?\n/).map((text, i) => new TextRun({ text, font: FONT, size: o.boyut ?? P_GOVDE, bold: !!o.kalin, italics: !!o.italik, ...(i ? { break: 1 } : {}) }));
+
+/** İçerikteki bütün metinlerden Word'ün açamadığı denetim karakterlerini temizler. */
+function temizle<T>(x: T): T {
+  if (typeof x === 'string') return xmlTemiz(x) as T;
+  if (Array.isArray(x)) return x.map(temizle) as T;
+  if (typeof x === 'object' && x !== null) return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, temizle(v)])) as T;
+  return x;
+}
 
 /** Görseli oranını bozmadan en geniş/en yüksek kutuya sığdırır (küçük görsel büyütülmez). */
 function gorselRun(g: RaporGorseli, enGenis: number, enYuksek = Infinity) {
@@ -158,7 +171,8 @@ function kapak(r: RaporIcerigi, logo: RaporGorseli | null, imza: RaporGorseli | 
   return p;
 }
 
-export function raporBelgesi(r: RaporIcerigi, gorseller: RaporGorselleri): Document {
+export function raporBelgesi(icerik: RaporIcerigi, gorseller: RaporGorselleri): Document {
+  const r = temizle(icerik);
   const c: (Paragraph | Table | TableOfContents)[] = [...kapak(r, gorseller.logo, gorseller.imza)];
   const basliklar = r.bloklar.filter((b): b is Extract<RaporBlogu, { tur: 'baslik' }> => b.tur === 'baslik');
 
@@ -180,7 +194,7 @@ export function raporBelgesi(r: RaporIcerigi, gorseller: RaporGorselleri): Docum
           new Paragraph({
             spacing: { after: b.kucuk ? 100 : 160 },
             ...(b.ortali ? { alignment: AlignmentType.CENTER } : {}),
-            children: b.parcalar.map((x) => run(x.metin, { kalin: x.kalin, boyut: b.kucuk ? P_KUCUK : P_GOVDE, italik: b.italik })),
+            children: b.parcalar.flatMap((x) => satirliRun(x.metin, { kalin: x.kalin, boyut: b.kucuk ? P_KUCUK : P_GOVDE, italik: b.italik })),
           }),
         );
         break;
@@ -222,9 +236,11 @@ export function raporBelgesi(r: RaporIcerigi, gorseller: RaporGorselleri): Docum
   const ustBilgi = new Header({
     children: [new Paragraph({ alignment: AlignmentType.RIGHT, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: KENAR, space: 4 } }, children: [run(r.ustBilgi, { boyut: P_KUCUK, renk: GRI })] })],
   });
+  // Yazı boyu stilden gelir: LibreOffice sayfa numarası alanlarında yalnızca paragraf stiline bakar.
   const altBilgi = new Footer({
     children: [
       new Paragraph({
+        style: 'AltBilgi',
         alignment: AlignmentType.CENTER,
         children: [new TextRun({ font: FONT, size: P_KUCUK, color: GRI, children: [`${r.etiketler.sayfa} `, PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES] })],
       }),
@@ -240,6 +256,7 @@ export function raporBelgesi(r: RaporIcerigi, gorseller: RaporGorselleri): Docum
     styles: {
       default: { document: { run: { font: FONT, size: P_GOVDE, language: { value: r.etiketler.dil } } } },
       paragraphStyles: [
+        { id: 'AltBilgi', name: 'footer', basedOn: 'Normal', run: { font: FONT, size: P_KUCUK, color: GRI } },
         { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: P_BASLIK1, bold: true, color: LACIVERT } },
         { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: P_BASLIK2, bold: true, color: LACIVERT } },
       ],

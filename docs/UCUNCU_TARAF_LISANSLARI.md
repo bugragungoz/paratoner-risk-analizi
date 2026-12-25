@@ -16,9 +16,11 @@ Notlar:
   Keşif'in Android sürümünde, telefonun konum hizmetine erişmek için bulunur ve Google'ın Android
   SDK koşullarıyla dağıtılır. Masaüstü programında yer almaz. Bu birleşim için programın lisansı GPL
   madde 7 kapsamında ek izin verir ([NOTICE.md](../NOTICE.md), madde 3).
+- Renk temalarından açık kaynak palet kullananlar, kaynaklarının adı ve lisansıyla programda Ayarlar ›
+  Hakkında › Renk temaları bölümünde listelenir.
 - Bunlar dışındaki bütün bileşenler GPL-3.0-or-later ile bağdaşır.
 
-## JavaScript bileşenleri (251)
+## JavaScript bileşenleri (257)
 
 Masaüstü programı ve Keşif aynı JavaScript paketlerinden yararlanır; Keşif bunların bir bölümünü
 içerir.
@@ -37,23 +39,29 @@ içerir.
 | @radix-ui/primitive@1.1.7 | MIT |
 | @radix-ui/react-alert-dialog@1.1.23 | MIT |
 | @radix-ui/react-arrow@1.1.15 | MIT |
+| @radix-ui/react-collection@1.1.15 | MIT |
 | @radix-ui/react-compose-refs@1.1.5 | MIT |
 | @radix-ui/react-context@1.2.2 | MIT |
 | @radix-ui/react-dialog@1.1.23 | MIT |
+| @radix-ui/react-direction@1.1.4 | MIT |
 | @radix-ui/react-dismissable-layer@1.1.19 | MIT |
+| @radix-ui/react-dropdown-menu@2.1.24 | MIT |
 | @radix-ui/react-focus-guards@1.1.6 | MIT |
 | @radix-ui/react-focus-scope@1.1.16 | MIT |
 | @radix-ui/react-id@1.1.4 | MIT |
+| @radix-ui/react-menu@2.1.24 | MIT |
 | @radix-ui/react-popover@1.1.23 | MIT |
 | @radix-ui/react-popper@1.3.7 | MIT |
 | @radix-ui/react-portal@1.1.17 | MIT |
 | @radix-ui/react-presence@1.1.10 | MIT |
 | @radix-ui/react-primitive@2.1.10 | MIT |
+| @radix-ui/react-roving-focus@1.1.19 | MIT |
 | @radix-ui/react-slot@1.3.3 | MIT |
 | @radix-ui/react-switch@1.3.7 | MIT |
 | @radix-ui/react-use-callback-ref@1.1.4 | MIT |
 | @radix-ui/react-use-controllable-state@1.2.6 | MIT |
 | @radix-ui/react-use-effect-event@0.0.5 | MIT |
+| @radix-ui/react-use-is-hydrated@0.1.3 | MIT |
 | @radix-ui/react-use-layout-effect@1.1.4 | MIT |
 | @radix-ui/react-use-rect@1.1.4 | MIT |
 | @radix-ui/react-use-size@1.1.4 | MIT |

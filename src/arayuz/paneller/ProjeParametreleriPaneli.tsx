@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react';
 import { GECERLI_DELTA_T_DEGERLERI } from '../../core';
-import { deltaTAyarla, nkAyarla } from '../durum/eylemler';
+import { deltaTAyarla, nkAyarla, projeAdi } from '../durum/eylemler';
 import { useProje } from '../durum/ProjeSaglayici';
 import { disBaglantiAc } from '../platform/tauri';
 import { SayiGirdisi } from '../ortak/SayiGirdisi';
@@ -37,6 +37,10 @@ export function ProjeParametreleriPaneli({ ayarlariAc }: { ayarlariAc: () => voi
         </button>
       </h3>
       <div className="form-dikey">
+        <label>
+          {t.ad}
+          <input value={proje.isim} onChange={(e) => guncelle(projeAdi(e.target.value), 'proje-adi')} />
+        </label>
         <label>
           {t.nk}
           <SayiGirdisi deger={proje.Nk} degisti={(n) => guncelle(nkAyarla(n), 'nk')} asgari={0} asgariHaric placeholder={m.genel.zorunlu} className={proje.Nk == null ? 'girdi-eksik' : ''} />

@@ -19,7 +19,7 @@ export const raporTr = {
   sayfa: 'Sayfa',
   revizyon: 'Revizyon',
   icindekiler: 'İçindekiler',
-  belgeAciklamasi: 'Paratoner Risk Analizi uygulaması ile üretilmiştir — github.com/bugragungoz',
+  belgeAciklamasi: 'Paratoner Risk Analizi uygulaması ile üretilmiştir (github.com/bugragungoz)',
   ustBilgiRaporNo: (no: string) => `Rapor no ${no}`,
   // Belge bilgileri
   belgeBilgileri: 'Belge bilgileri',

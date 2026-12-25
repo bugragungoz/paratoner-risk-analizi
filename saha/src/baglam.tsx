@@ -96,7 +96,7 @@ export function SahaSaglayici({ children }: { children: ReactNode }) {
     const sorgu = window.matchMedia('(prefers-color-scheme: light)');
     const uygula = () => {
       const acik = ayarlar.tema === 'acik' || (ayarlar.tema === 'sistem' && sorgu.matches);
-      document.documentElement.setAttribute('data-tema', acik ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', acik ? 'bugra-light' : 'bugra');
     };
     uygula();
     sorgu.addEventListener('change', uygula);

@@ -65,7 +65,7 @@ type DosyaMetinleri = Metinler['dosya'];
 /** Alan denetleyicileri; hata mesajları `d` sözlüğünün dilindedir. */
 function denetleyiciler(d: DosyaMetinleri) {
   function metin(x: unknown, yer: string, varsayilan?: string): string {
-    if (typeof x === 'string') return x.slice(0, 500);
+    if (typeof x === 'string') return x;
     if (x === undefined && varsayilan !== undefined) return varsayilan;
     return hata(d.metinOlmali(yer));
   }
@@ -164,7 +164,7 @@ function revizyonlarOku(o: Denetleyiciler, x: unknown): Revizyon[] {
   const { d } = o;
   if (x === undefined || x === null) return [];
   if (!Array.isArray(x)) return hata(d.revizyonListesi);
-  return x.slice(0, 50).map((r, i) => {
+  return x.map((r, i) => {
     const yer = d.revizyonNo(i + 1);
     if (!nesneMi(r)) return hata(d.gecersiz(yer));
     return { no: o.metin(r.no, d.numarasi(yer), ''), tarih: o.metin(r.tarih, d.tarihi(yer), ''), aciklama: o.metin(r.aciklama, d.aciklamasi(yer), '') };

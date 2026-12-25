@@ -16,7 +16,6 @@
 //   Rp dairesi (yalnızca dışa aktarma) pt_paratoner, pt_yapi, pt_rp_m, pt_seviye, pt_h_m, pt_deltaT
 
 import type { Metinler } from '../dil';
-import { kotMetni, sayi, yuzde } from './bicim';
 import { etkinDeltaT } from './dogrulama';
 import type { ProjeSonucu } from './hesap';
 import { DAIRE_ADIMI } from './geometri';
@@ -80,6 +79,7 @@ function kotBilgisi(proje: Proje, kotId: string | null | undefined): { ad: strin
 }
 
 function yapiPlacemark(yapi: Yapi, proje: Proje, sonuc: ProjeSonucu, m: Metinler): string {
+  const { sayi, kot: kotMetni, yuzde } = m.bicim;
   const s = sonuc.yapilar.find((y) => y.yapiId === yapi.id);
   const kot = kotBilgisi(proje, yapi.kot_seviyesi_id);
   const satirlar = [
@@ -109,6 +109,7 @@ function yapiPlacemark(yapi: Yapi, proje: Proje, sonuc: ProjeSonucu, m: Metinler
 }
 
 function paratonerPlacemark(pr: Paratoner, proje: Proje, m: Metinler): string {
+  const { sayi, kot: kotMetni } = m.bicim;
   const yapi = pr.yapi_id ? proje.yapilar.find((y) => y.id === pr.yapi_id) : undefined;
   const kot = yapi ? null : kotBilgisi(proje, pr.kot_seviyesi_id);
   const uc = paratonerTepeKotu(pr, proje);
@@ -135,6 +136,7 @@ function paratonerPlacemark(pr: Paratoner, proje: Proje, m: Metinler): string {
 
 /** Her yapı için, ona ulaşan (geçerli satırı olan ve yapıya değen) paratonerlerin gerçek Rp daireleri. */
 function rpDaireleri(proje: Proje, sonuc: ProjeSonucu, m: Metinler): string[] {
+  const { sayi } = m.bicim;
   const sonuclar: string[] = [];
   for (const y of sonuc.yapilar) {
     const yapi = proje.yapilar.find((x) => x.id === y.yapiId);

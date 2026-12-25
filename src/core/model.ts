@@ -36,6 +36,16 @@ export function yeniKotSeviyesi(isim: string, yukseklik: number, aciklama = ''):
   return { id: uid('kot'), isim, taban_kottan_yukseklik_m: yukseklik, aciklama };
 }
 
+/** Sıradaki kullanılmayan ad: "P1, P3" varken "P4" (silinen öğeden sonra aynı ad yeniden verilmesin). */
+export function siradakiAd(onEk: string, adlar: readonly string[]): string {
+  const sayilar = adlar.flatMap((a) => {
+    const ad = a.trim();
+    const kalan = ad.slice(onEk.length);
+    return ad.toUpperCase().startsWith(onEk.toUpperCase()) && /^\d{1,9}$/.test(kalan) ? [Number(kalan)] : [];
+  });
+  return `${onEk}${Math.max(0, ...sayilar) + 1}`;
+}
+
 export interface YeniParatonerGirdisi {
   isim: string;
   lat: number;

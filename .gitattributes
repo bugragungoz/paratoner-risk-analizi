@@ -4,6 +4,7 @@
 # İkili dosyalar
 *.png binary
 *.jpg binary
+*.gif binary
 *.ico binary
 *.icns binary
 *.docx binary

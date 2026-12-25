@@ -37,7 +37,7 @@ export interface HaritaApi {
   git: (lat: number, lng: number, zoom?: number) => void;
   turkiye: () => void;
   merkez: () => { lat: number; lng: number } | null;
-  /** Haritayı parsel sınırına ya da yapı/paratonerlere sığdırır ve karoların yüklenmesini bekler. */
+  /** Haritayı proje alanına (parsel, yapılar, paratonerler) sığdırır ve karoların yüklenmesini bekler. */
   projeyeOdakla: () => Promise<void>;
   /** Rapor şekli: ölçek, kuzey oku, lejant ve sağlayıcı atfı çizilmiş JPEG görüntü. */
   goruntuAl: () => Promise<{ url: string; atif: string } | null>;
@@ -117,14 +117,14 @@ const gorselYukle = (url: string) =>
 
 const htmlKacir = (m: string) => m.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Proje alanı: parsel sınırı, yoksa yapılar ve paratonerler. */
+/** Proje alanı: parsel, yapılar ve paratonerler. Parsel varken gizlenmiş öğeler alanı büyütmez. */
 function projeSiniri(p: Proje): L.LatLngBounds {
   const sinir = L.latLngBounds([]);
-  if (p.parsel_siniri && p.parsel_siniri.length >= 3) p.parsel_siniri.forEach((n) => sinir.extend(ll(n)));
-  else {
-    p.yapilar.forEach((y) => y.poligon.forEach((n) => sinir.extend(ll(n))));
-    p.paratonerler.forEach((pr) => sinir.extend([pr.lat, pr.lng]));
-  }
+  const parsel = p.parsel_siniri && p.parsel_siniri.length >= 3 ? p.parsel_siniri : null;
+  const girer = (o: { gorunur_mu?: boolean }) => !parsel || o.gorunur_mu !== false;
+  parsel?.forEach((n) => sinir.extend(ll(n)));
+  p.yapilar.filter(girer).forEach((y) => y.poligon.forEach((n) => sinir.extend(ll(n))));
+  p.paratonerler.filter(girer).forEach((pr) => sinir.extend([pr.lat, pr.lng]));
   return sinir;
 }
 
@@ -220,6 +220,9 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
     harita.on('mousemove', (e) => imlecBildir({ lat: e.latlng.lat, lng: e.latlng.lng }));
     harita.on('mouseout', () => imlecBildir(null));
     harita.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>');
+    // Program açılırken geri yüklenen projede harita doğrudan sahayı gösterir; proje boşsa Türkiye.
+    const sinir = projeSiniri(guncel.current.proje);
+    if (sinir.isValid()) harita.fitBounds(sinir, { padding: [40, 40], animate: false });
     haritaRef.current = harita;
     katman.current = {
       parsel: L.layerGroup().addTo(harita),
@@ -437,7 +440,9 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
     };
     const poligonuBitir = () => {
       const { mod, onYapiPoligonu, onParselPoligonu } = guncel.current.props;
-      if (cizilen.current.length >= 3) (mod === 'yapi' ? onYapiPoligonu : onParselPoligonu)([...cizilen.current]);
+      // Eksik çizimde Enter bir şey yapmaz; konan köşeler silinmez.
+      if (cizilen.current.length < 3) return;
+      (mod === 'yapi' ? onYapiPoligonu : onParselPoligonu)([...cizilen.current]);
       cizimiTemizle();
     };
 
@@ -455,12 +460,17 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
         if (ilk && cizilen.current.length >= 3 && harita!.latLngToLayerPoint(e.latlng).distanceTo(harita!.latLngToLayerPoint(ll(ilk))) < 14) {
           return poligonuBitir();
         }
+        // Çift tık aynı köşeyi iki kez eklemesin (yinelenen köşe "poligon kendini kesiyor" sayılır).
+        const son = cizilen.current[cizilen.current.length - 1];
+        if (son && son.lat === nokta.lat && son.lng === nokta.lng) return;
         cizilen.current = [...cizilen.current, nokta];
         cizimiGoster(mod === 'parsel' ? RENK.cizimParsel : RENK.cizimYapi);
       }
     }
 
     async function tus(e: KeyboardEvent) {
+      // Üstte form ya da onay penceresi varken tuşlar ona aittir (Esc'yi pencere kendisi işler ve iptal eder).
+      if (e.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const { mod, moddanCik } = guncel.current.props;
       const poligonModu = mod === 'yapi' || mod === 'parsel';
       const hedef = e.target as HTMLElement | null;
@@ -695,5 +705,10 @@ export const Harita = forwardRef<HaritaApi, Props>(function Harita(props, ref) {
   }, [props.poligonDuzenlenenYapiId, proje.yapilar]);
 
   const cizimde = props.mod !== 'yok';
-  return <div ref={kapRef} className={`harita-kap ${cizimde ? 'mod-cizim' : ''}`} />;
+  // Leaflet kendi sınıflarını harita öğesine yazar; değişen sınıf bu yüzden üst öğededir.
+  return (
+    <div className={`harita-kap ${cizimde ? 'mod-cizim' : ''}`}>
+      <div ref={kapRef} />
+    </div>
+  );
 });

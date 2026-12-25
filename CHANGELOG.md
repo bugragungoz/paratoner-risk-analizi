@@ -3,7 +3,72 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir; sürümler
 [anlamsal sürümleme](https://semver.org/lang/tr/) kullanır.
 
-## 1.11.0 (2026-11-24)
+## [Yayımlanmadı]
+
+Yeni pencere, 33 renk teması ve program içinden güncelleme. Hesap yöntemi ve sonuçlar değişmedi.
+
+### Eklendi
+
+- **Program içinden güncelleme:** açılışta yeni sürüm sorulur, durum çubuğunda yazar. Ayarlar ›
+  Hakkında bölümünden indirilir ve kurulur; inen dosyanın özeti denetlenir. Sorgu kapatılabilir.
+- **Temalar:** 33 renk teması ve Windows'un açık/koyu ayarını izleme (Ayarlar › Görünüm).
+- **Arayüz boyutu:** yüzde 90-150; Ctrl +, Ctrl - ve Ctrl 0.
+- **Komut arama:** Ctrl+K her komutu ve ayarı adıyla ya da eş anlamlısıyla bulur.
+- **Boş projede başlangıç kartı:** ilk yapıyı çizdirir ya da proje dosyası açar.
+- **Pencere ayarları:** Windows'un başlık çubuğunu kullanma ve açılışta ekranı kaplama.
+
+### Değişti
+
+- **Başlık çubuğu** ile araç çubuğu birleşti. Dosya ve yardım komutları program adına tıklayınca açılan
+  menüde; konum arama ve harita seçimi haritanın üstünde.
+- **Ayarlar** tek pencerede yedi bölüm; Hakkında da orada. Değişiklikler hemen uygulanır.
+- **Pencere:** program ekranı kaplayarak açılır. F11 tam ekrandan pencerenin önceki haline döner; Esc
+  artık tam ekrandan çıkarmaz.
+- **Silme** onay sormaz; bildirimdeki "Geri al" ya da Ctrl+Z geri getirir.
+- **Formlar:** uzun formda Kaydet ve İptal hep görünür.
+- **Açılış:** son proje geri yüklenince harita doğrudan sahayı gösterir; önceden Türkiye geneline
+  açılıyordu.
+- **Metinler:** arayüz ve rapordaki uzun tireler sadeleştirildi.
+- **Belgeler:** README kısaldı; yöntem, sınırlar ve AutoCAD adımları docs/KILAVUZ.md dosyasında.
+
+### Düzeltildi
+
+- Çizim moduna geçince harita bazı stillerini kaybediyordu (kaynak yazısı büyüyordu).
+- Komut satırından göreli yolla verilen proje dosyası açılmıyordu.
+- h < 2 m uyarısında standardın adı "NFC 17-102" yazıyordu; "NF C 17-102" oldu.
+- Sayı kutusuna geçersiz değer yazılınca (ör. "9x", "1.234,5") kutu kırmızı oluyor ama önceki sayı
+  kullanılıyor ve kaydedilebiliyordu. Artık değer boş sayılır, form kaydedilmez.
+- Paratonere elle aralık dışı enlem ya da boylam girilebiliyor, kaydedilen proje bir daha açılmıyordu.
+- Proje dosyası açılırken 500 karakterden uzun metinler ve 50'den sonraki revizyonlar kesiliyordu.
+- KML'de ya da çizimde art arda aynı köşe varsa yapı "kendini kesiyor" sayılıp hesaplanmıyordu.
+- Yapı ve parsel çiziminde üçten az köşeyle Enter'a basınca çizim siliniyordu.
+- Kot seviyesi ya da yapısı dosyada bulunmayan öğe, tek seçenek varken formdan düzeltilemiyordu.
+- İngilizce arayüzde KML açıklamaları ve içe aktarma önizlemesi ondalık virgülle yazılıyordu.
+- Yapıştırılan metindeki görünmez denetim karakterleri Word ve KML dosyasını bozuyordu. Word raporunda
+  çok satırlı not tek satıra iniyordu.
+- Paratoner silindikten sonra yeni paratonere kullanılan bir ad öneriliyordu.
+- Çizimden vazgeçme sorusunda Esc aynı soruyu yeniden açıyordu; şimdi çizime döner.
+- Form açıkken Ctrl+Z arkadaki projeyi geri alıyordu; form kaydedilince geri alınan değişiklik
+  dönüyordu.
+- Basılı tutulan Ctrl+S dosyayı art arda kaydediyordu.
+- Aynı DXF altlığı yeniden seçilince haritada eski çizim kalıyordu.
+- Konum aramasında yazı değiştirildikten sonra önceki aramanın sonuçları görünebiliyordu.
+- Sayı kutuları, altlık adımları, çember yükseklikleri ve durum çubuğundaki Nk, arayüz dilinin
+  ondalık ayracını kullanır (Türkçe virgül, İngilizce nokta).
+- Bildirim, açık pencerenin İptal düğmesini örtebiliyordu; pencere açıkken üstte durur.
+- Parsel çizilmişse "Projeye odakla" ve rapordaki harita şekli yalnızca parseli gösteriyordu; parselin
+  dışında kalan yapı ya da paratoner şekilden düşebiliyordu.
+- Word raporu LibreOffice'te açılınca altbilgideki sayfa numaraları yanındaki yazıdan büyüktü.
+- Dar yan panelde paratonerlerin kısa adları bile ("P2") kesiliyordu.
+- Keşif: sayı alanına geçersiz bir şey yazılınca önceki değer saklanıyordu; şimdi alan boş sayılır.
+- Keşif: dar telefonda "Telefona göre" yazısı düğmesinden taşıyordu.
+
+### Güvenlik
+
+- Geliştirme aracı Vite, geliştirme sunucusundaki açık (GHSA-p4f5-76q4-ffq7) nedeniyle 8.4.6'ya
+  yükseltildi. Kurulan program bu sunucuyu içermez.
+
+## [1.11.0] - 2026-11-24
 
 AutoCAD ile çalışma: çizim DXF altlık olarak alınır, paratonerler aynı DXF ile geri verilir.
 
@@ -38,7 +103,7 @@ AutoCAD ile çalışma: çizim DXF altlık olarak alınır, paratonerler aynı D
 - **DXF dışa aktarma (TUREF / TM ya da yerel koordinatlı bütün proje):** yerini paratonerleri altlık
   DXF'ine yazma aldı. Projede saklanan yerel DXF başlangıç noktası artık okunmaz.
 
-## 1.10.0 (2026-11-24)
+## [1.10.0] - 2026-11-24
 
 Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
 
@@ -119,7 +184,7 @@ Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
   köşesi dairenin birkaç santim içinde kalan bir yapı "kısmi koruma (%99,9)" görünebiliyordu;
   hesap tablosunda aynı yapının paratoner satırı ise "yeterli" diyordu.
 
-## 1.9.1 (2026-11-15)
+## [1.9.1] - 2026-11-15
 
 ### Düzeltildi
 
@@ -128,7 +193,7 @@ Keşif 1.0.0 ilk kez bu sürümle yayımlanır.
   paratoner katmanı baştan çiziliyordu; 12 yapılı bir projede tuş başına yaklaşık 0,9 saniye
   sürüyordu.
 
-## 1.9.0 (2026-11-15)
+## [1.9.0] - 2026-11-15
 
 İlk açık sürüm.
 
